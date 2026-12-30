@@ -1,0 +1,21 @@
+.row {
+    display: grid;
+    gap: 1.5rem clamp(2rem, 6vw, 5rem);
+    align-items: center;
+}
+
+.row + .row { margin-top: clamp(2.5rem, 7vw, 5rem); }
+
+.image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+}
+
+.content { min-width: 0; }
+
+@media (min-width: 800px) {
+    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flip .image { order: 2; }
+}

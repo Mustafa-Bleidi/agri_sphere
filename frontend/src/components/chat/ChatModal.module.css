@@ -1,0 +1,36 @@
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 260px;
+    padding-top: 1rem;
+}
+
+.mine,
+.theirs {
+    width: fit-content;
+    max-width: 85%;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+}
+
+.messages span { font-size: var(--text-xs); }
+.theirs { background: var(--surface-sunken); }
+.mine { align-self: flex-end; background: var(--brand-soft); color: var(--on-brand-soft); }
+
+.composer { display: flex; gap: 0.5rem; }
+
+.composer input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 1rem;
+}
+
+.composer input::placeholder { color: var(--ink-muted); opacity: 1; }
+.composer .send { background: var(--brand); color: var(--on-brand); }
+.composer .send:hover { background: var(--brand-hover); }

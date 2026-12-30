@@ -1,0 +1,138 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.button svg {
+    flex: none;
+}
+
+.sm {
+    min-height: 40px;
+    padding: 0.375rem 0.875rem;
+    font-size: var(--text-sm);
+}
+
+.md {
+    font-size: 0.9375rem;
+}
+
+.lg {
+    min-height: 52px;
+    padding: 0.75rem 1.75rem;
+    font-size: var(--text-md);
+}
+
+.block {
+    width: 100%;
+}
+
+.primary {
+    background: var(--brand);
+    color: var(--on-brand);
+}
+
+.primary:hover {
+    background: var(--brand-hover);
+}
+
+.secondary {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--ink);
+}
+
+.secondary:hover {
+    background: var(--surface-sunken);
+}
+
+.accent {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.accent:hover {
+    background: #b1e053;
+}
+
+/* For use on photos and the deep green band. */
+.ghost {
+    border-color: rgb(255 255 255 / 0.65);
+    color: #fff;
+}
+
+.ghost:hover {
+    background: rgb(255 255 255 / 0.14);
+}
+
+.danger {
+    background: var(--danger);
+    color: var(--surface);
+}
+
+.danger:hover {
+    background: var(--danger-hover);
+}
+
+.button:disabled {
+    background: var(--surface-sunken);
+    border-color: var(--border);
+    color: var(--ink-muted);
+}
+
+.iconButton {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    transition: background-color 0.18s;
+}
+
+.iconButton:hover {
+    background: var(--surface-sunken);
+}
+
+.critical {
+    color: var(--danger);
+}
+
+.critical:hover {
+    background: var(--danger-soft);
+}
+
+.count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 0;
+    min-width: 20px;
+    padding-inline: 5px;
+    border-radius: var(--radius-full);
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+.spin {
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

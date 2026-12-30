@@ -2,23 +2,21 @@ import React, { createContext, useContext, useMemo, useState } from 'react';
 
 const AuthModalContext = createContext(null);
 
+const CLOSED = { mode: null, defaultRole: 'farmer', email: '', notice: '' };
+
 export function AuthModalProvider({ children }) {
-    // mode is one of: null | 'login' | 'register'
-    const [mode, setMode] = useState(null);
-    const [defaultRole, setDefaultRole] = useState('farmer');
+    // mode is one of: null | 'login' | 'register' | 'reset'
+    const [state, setState] = useState(CLOSED);
 
     const value = useMemo(
         () => ({
-            mode,
-            defaultRole,
-            openLogin: () => setMode('login'),
-            openRegister: (role = 'farmer') => {
-                setDefaultRole(role);
-                setMode('register');
-            },
-            close: () => setMode(null),
+            ...state,
+            openLogin: ({ email = '', notice = '' } = {}) => setState({ ...CLOSED, mode: 'login', email, notice }),
+            openRegister: (role = 'farmer', email = '') => setState({ ...CLOSED, mode: 'register', defaultRole: role, email }),
+            openReset: () => setState({ ...CLOSED, mode: 'reset' }),
+            close: () => setState(CLOSED),
         }),
-        [mode, defaultRole]
+        [state]
     );
 
     return <AuthModalContext.Provider value={value}>{children}</AuthModalContext.Provider>;

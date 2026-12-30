@@ -1,0 +1,90 @@
+.photoHero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(520px, 78vh, 760px);
+    background: var(--deep);
+    color: #fff;
+    isolation: isolate;
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 78% 30%;
+}
+
+.photoHero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(9 26 10 / 0.94) 15%, rgb(9 26 10 / 0.6) 55%, rgb(9 26 10 / 0.1));
+}
+
+.photoContent { padding-block: 9rem clamp(2.5rem, 6vw, 5rem); }
+
+.photoContent h1,
+.splitText h1 {
+    max-width: 13ch;
+    font-size: var(--title-lg);
+    line-height: 1.1;
+}
+
+.photoContent > p,
+.splitText > p {
+    max-width: 48ch;
+    margin-top: 1rem;
+    font-size: var(--text-lg);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.splitHero {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.split {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.splitText { min-width: 0; }
+.splitText > p { color: var(--ink-muted); }
+.media { min-width: 0; }
+
+.media > img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+}
+
+@media (max-width: 479px) {
+    .actions > * { flex: 1 1 auto; }
+}
+
+@media (min-width: 900px) {
+    .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .photoHero { align-items: center; }
+    .photoContent { padding-block: 5rem; }
+
+    .photoHero::before {
+        background: linear-gradient(to right, rgb(9 26 10 / 0.92) 10%, rgb(9 26 10 / 0.62) 48%, rgb(9 26 10 / 0.05) 80%);
+    }
+
+    [dir='rtl'] .photoHero::before { transform: scaleX(-1); }
+}

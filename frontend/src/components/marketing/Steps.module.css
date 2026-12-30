@@ -1,0 +1,62 @@
+.steps {
+    display: grid;
+    counter-reset: step;
+}
+
+/* Phones: a vertical line runs through the numbers. */
+.steps li {
+    position: relative;
+    min-width: 0;
+    padding: 0 0 2rem 4rem;
+    counter-increment: step;
+}
+
+[dir='rtl'] .steps li { padding: 0 4rem 2rem 0; }
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 700;
+}
+
+.steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block: 44px 0;
+    inset-inline-start: 21px;
+    width: 2px;
+    background: var(--border-strong);
+    opacity: 0.5;
+}
+
+.steps li:last-child { padding-bottom: 0; }
+.steps h3 { padding-top: 0.5rem; font-size: var(--text-lg); }
+.steps p { margin-top: 0.375rem; color: var(--ink-muted); }
+
+/* Wide: the line turns horizontal. */
+@media (min-width: 900px) {
+    .steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2rem;
+    }
+
+    .steps li,
+    [dir='rtl'] .steps li { padding: 4rem 0 0; }
+
+    .steps li:not(:last-child)::after {
+        inset-block: 21px auto;
+        inset-inline: 44px -2rem;
+        width: auto;
+        height: 2px;
+    }
+}

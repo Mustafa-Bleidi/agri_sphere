@@ -1,0 +1,61 @@
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1.25rem;
+}
+
+.consultation {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.consultation h2 {
+    margin-top: 0.75rem;
+    font: 600 var(--text-lg) / 1.35 var(--font-body);
+}
+
+.farmer { margin-bottom: 0.625rem; color: var(--ink-muted); font-size: var(--text-sm); }
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: auto;
+    padding-top: 1.125rem;
+}
+
+.actions > * { flex: 1 1 auto; }
+
+.call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem 1.5rem;
+    padding-block: 1rem;
+}
+
+.call + .call { border-top: 1px solid var(--border); }
+.call:last-child { padding-bottom: 0; }
+.call > div:first-child { flex: 1 1 14rem; min-width: 0; }
+.call h3 { font-size: var(--text-md); }
+.call p { color: var(--ink-muted); font-size: var(--text-sm); }
+.callActions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+
+.form { display: grid; gap: 1rem; }
+
+@media (max-width: 559px) {
+    .callActions { flex: 1 1 100%; }
+    .callActions > * { flex: 1 1 auto; }
+}

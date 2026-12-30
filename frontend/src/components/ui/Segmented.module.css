@@ -1,0 +1,27 @@
+.group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: background-color 0.18s, color 0.18s;
+}
+
+.option:hover { background: var(--surface-sunken); }
+
+.option[aria-pressed='true'] {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
+}

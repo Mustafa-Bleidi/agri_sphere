@@ -1,0 +1,75 @@
+.field {
+    display: grid;
+    gap: 0.375rem;
+    align-content: start;
+    min-width: 0;
+}
+
+.label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.required {
+    color: var(--danger);
+}
+
+.control {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    /* 16px stops iOS zooming the page on focus. */
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.control::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+}
+
+.control:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 0;
+    border-color: var(--brand);
+    box-shadow: none;
+}
+
+.control:disabled {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+}
+
+textarea.control {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+.hint {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 1rem;
+}
+
+.section {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    border: 0;
+}
+
+.legend {
+    margin-bottom: 0.75rem;
+    font-size: var(--text-lg);
+    font-weight: 600;
+}
