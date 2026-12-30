@@ -19,7 +19,10 @@ class AddressService
     // This method will store a single address in DB
     public static function storeAddress($request) {
 
-        $address = AddressService::saveAddressInfo($request, new Address());
+        $address = new Address();
+        $address->address_type = $request->address_type;
+
+        $address = AddressService::saveAddressInfo($request, $address);
 
         return $address;
     }
@@ -35,6 +38,8 @@ class AddressService
         
         if ( $address == null ) 
             $address = new Address();
+
+        $address->address_type = "user_address";
 
         $address = AddressService::saveAddressInfo($request, $address);
 

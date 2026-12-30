@@ -29,7 +29,7 @@ const farmerQuestions = [
     },
     {
         question: "How do I register?",
-        answer: "You can create a new account using your email address or phone number, with support for secure multi-factor authentication.",
+        answer: "Choose \"Get started\", enter your name, email address and a password, and pick your role: farmer, engineer or dealer.",
     },
     {
         question: "How do I rate the engineer or supplier?",
@@ -116,14 +116,10 @@ const generalQuestions = [
     {
         question: "How is my account security ensured?",
         answers: [
-            'Multi-factor authentication (MFA) is supported.',
-            'Strong password policies (minimum 8 characters, include numbers and symbols, periodic renewal).',
-            'Full encryption of sensitive data (such as personal information and payment details).',
+            'Your password is stored only as a one-way hash, so nobody can read it.',
+            'Other farmers cannot open your orders or your profile.',
+            'Choose a long password that you do not use anywhere else.',
         ],
-    },
-    {
-        question: "Is data protected when offline?",
-        answer: "Yes, data stored locally on the device is encrypted and securely synced when the connection is restored.",
     },
     {
         question: "How was the user experience designed?",

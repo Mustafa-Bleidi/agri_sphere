@@ -40,12 +40,16 @@ class StorePurchasedOrderRequest extends FormRequest
             'discount_amount' => 'nullable|numeric',
             'cancelled_at' => 'nullable|string',
             'cancellation_reason' => 'nullable|string',
-            'subtotal' => 'required|numeric',
-            'grand_total' => 'required|numeric',
+            // Prices and totals are calculated on the server, see OrderService.
+            'subtotal' => 'nullable|numeric',
+            'grand_total' => 'nullable|numeric',
             'order_status' => 'required|string|in:'.implode(',', $allowedOrderStatus),
             'required_date' => 'nullable|string',
             'shipped_date' => 'nullable|string',
-            'shipping_fee' => 'required|numeric',
+            'shipping_fee' => 'required|numeric|min:0',
+            'cart' => 'nullable|array',
+            'cart.*.purchased_product_id' => 'required|integer',
+            'cart.*.quantity' => 'required|integer|min:1',
         ];
     }
 }

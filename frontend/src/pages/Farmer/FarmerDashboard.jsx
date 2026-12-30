@@ -78,6 +78,7 @@ function FarmerDashboard() {
             setCartOpen(false);
             setCheckout({ saving: false, error: '' });
             loadOrders();
+            loadCatalog(); // the order took from the stock
             navigate('/farmer/orders');
         } catch (err) {
             setCheckout({ saving: false, error: getErrorMessage(err, 'Could not place your order. Please try again.') });

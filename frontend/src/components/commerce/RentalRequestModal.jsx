@@ -37,7 +37,7 @@ function RentalRequestModal({ product, onClose, onSubmit, saving, error }) {
         >
             <form id="rental-form" className={styles.form} onSubmit={handleSubmit}>
                 {error && <Notice tone="danger">{error}</Notice>}
-                <Field label="Number of days" type="number" min="1" step="1" inputMode="numeric" value={days} onChange={(event) => setDays(event.target.value)} required />
+                <Field label="Number of days" type="number" min="1" max="365" step="1" inputMode="numeric" value={days} onChange={(event) => setDays(event.target.value)} required />
                 <FormSection title="Pickup address">
                     <AddressFields value={address} onChange={setAddress} />
                 </FormSection>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\farmer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\order\purchasedOrder\StorePurchasedOrderRequest;
 use App\Http\Requests\order\rentalOrder\StoreRentalOrderRequest;
-use App\Models\PurchasedOrderItem;
 use App\Services\AddressService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
@@ -28,61 +27,32 @@ class OrderController extends Controller
 
     public function savePurchasedOrder(StorePurchasedOrderRequest $request) {
 
-        if ( !empty( $request->cart ) ) {
-            $purchasedOrder = OrderService::storePurchasedOrder($request);
-
-            $validator = AddressService::validateStoreAddress($request, $this->allowedPurchasedAddressTypes);
-
-            if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
-
-            $validator = PaymentService::validateStorePayment($request);
-
-            if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
-
-            $address = AddressService::storeAddress($request);
-
-            $payment = PaymentService::storePayment($request);
-
-            $payment->order_id = $purchasedOrder->purchased_order_id;
-            $payment->save();
-
-            $purchasedOrder->shipping_address_id = $address->address_id;
-
-            $purchased_order_id = $purchasedOrder->purchased_order_id;
-            $purchasedOrder->save();
-
-            // Save Purchased Order Items
-            foreach ( $request->cart as $item ) {
-                $purchasedOrderItem = new PurchasedOrderItem();
-
-                $purchasedOrderItem->purchased_order_id = $purchased_order_id;
-                $purchasedOrderItem->purchased_product_id = $item["purchased_product_id"];
-                $purchasedOrderItem->name = $item["name"];
-                $purchasedOrderItem->quantity = $item["quantity"];
-                $purchasedOrderItem->price = $item["quantity"] * $item["price"];
-                $purchasedOrderItem->price_per_unit = $item["price"];
-                
-                $purchasedOrderItem->save();
-            }
-
-            return response()->json([
-                'status' => 200,
-                'id' => $purchased_order_id,
-                'message' => 'You have successfully placed your order',
-            ], 200);
-
-        } 
-        else {
+        if ( empty( $request->cart ) ) {
             return response()->json([
                 'status' => 400,
                 'message' => 'Your cart is empty',
             ], 400);
         }
+
+        // Validate everything first, so that a rejected request leaves nothing behind
+        $validator = AddressService::validateStoreAddress($request, $this->allowedPurchasedAddressTypes);
+
+        if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
+
+        $validator = PaymentService::validateStorePayment($request);
+
+        if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
+
+        $purchasedOrder = OrderService::storePurchasedOrder($request);
+
+        return response()->json([
+            'status' => 200,
+            'id' => $purchasedOrder->purchased_order_id,
+            'message' => 'You have successfully placed your order',
+        ], 200);
     }
 
     public function saveRentalOrder(StoreRentalOrderRequest $request) {
-
-        $rentalOrder = OrderService::storeRentalOrder($request, $request->rental_product_id);
 
         $validator = AddressService::validateStoreAddress($request, $this->allowedRentalAddressTypes);
 
@@ -92,20 +62,11 @@ class OrderController extends Controller
 
         if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
 
-        $address = AddressService::storeAddress($request);
-
-        $rentalOrder->pickup_location_id = $address->address_id;
-
-        $rental_order_id = $rentalOrder->rental_order_id;
-        $rentalOrder->save();
-
-        $payment = PaymentService::storePayment($request);
-
-        $payment->save();
+        $rentalOrder = OrderService::storeRentalOrder($request);
 
         return response()->json([
             'status' => 200,
-            'id' => $rental_order_id,
+            'id' => $rentalOrder->rental_order_id,
             'message' => 'You have successfully placed your order',
         ], 200);
     }
