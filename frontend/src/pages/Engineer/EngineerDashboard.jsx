@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
-import { House, MessageSquare, Star, Store, Video } from 'lucide-react';
+import { ClipboardList, House, MessageSquare, Star, Store, Video } from 'lucide-react';
 
 import { engineerProductApi } from '../../api/products';
 import ChatModal from '../../components/chat/ChatModal';
 import ListingsManager from '../../components/commerce/ListingsManager';
+import SellerOrders from '../../components/commerce/SellerOrders';
 import FeedbackPage from '../../components/feedback/FeedbackPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import * as demo from '../../data/demo';
 import useProductListings from '../../hooks/useProductListings';
+import useSellerOrders from '../../hooks/useSellerOrders';
 import EngineerConsultations from './EngineerConsultations';
 import EngineerHome from './EngineerHome';
 import EngineerVideoCalls from './EngineerVideoCalls';
 
+const ORDERS_PATH = '/engineer/orders';
+
 const NAV_LINKS = [
     { to: '/engineer/home', label: 'Home', icon: House },
+    { to: ORDERS_PATH, label: 'Orders', icon: ClipboardList },
     { to: '/engineer/consultations', label: 'Consultations', short: 'Consults', icon: MessageSquare },
     { to: '/engineer/marketplace', label: 'My store', short: 'Store', icon: Store },
     { to: '/engineer/video-call', label: 'Video calls', short: 'Calls', icon: Video },
@@ -31,6 +36,8 @@ const timeNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minut
 
 function EngineerDashboard() {
     const listings = useProductListings(engineerProductApi);
+    const orders = useSellerOrders(listings.reload);
+    const links = NAV_LINKS.map((link) => (link.to === ORDERS_PATH ? { ...link, count: orders.newCount } : link));
 
     // Sample data until the backend has consultation, call and chat endpoints.
     const [consultations, setConsultations] = useState(demo.consultations);
@@ -67,14 +74,15 @@ function EngineerDashboard() {
         setUpcomingCalls((prev) => prev.map((call) => (call.id === id ? { ...call, date } : call)));
 
     return (
-        <DashboardLayout role="Engineer" links={NAV_LINKS}>
+        <DashboardLayout role="Engineer" links={links}>
             <Routes>
                 <Route
                     path="home"
                     element={
-                        <EngineerHome consultations={consultations} upcomingCalls={upcomingCalls} reviews={demo.engineerReviews} listings={listings} />
+                        <EngineerHome consultations={consultations} upcomingCalls={upcomingCalls} reviews={demo.engineerReviews} listings={listings} newOrders={orders.newCount} />
                     }
                 />
+                <Route path="orders" element={<SellerOrders seller={orders} />} />
                 <Route
                     path="consultations"
                     element={

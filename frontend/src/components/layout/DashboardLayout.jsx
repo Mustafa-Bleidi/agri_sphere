@@ -11,11 +11,12 @@ import styles from './DashboardLayout.module.css';
 
 const TAB_COUNT = 4;
 
-const NavItem = ({ link: { to, label, icon: Icon }, className, onClick }) => (
+const NavItem = ({ link: { to, label, icon: Icon, count }, className, onClick }) => (
     <li>
         <NavLink to={to} className={className} onClick={onClick}>
             <Icon size={20} aria-hidden="true" />
             <span>{label}</span>
+            {count > 0 && <span className={styles.count}><span className="visually-hidden">New: </span>{count}</span>}
         </NavLink>
     </li>
 );
@@ -24,7 +25,7 @@ const NavItem = ({ link: { to, label, icon: Icon }, className, onClick }) => (
  * Shell for the three role dashboards. A fixed sidebar on wide screens; on
  * phones and tablets a thumb-reachable tab bar, with the rest in a drawer.
  *
- * links: [{ to, label, short, icon }]. The first four become tabs.
+ * links: [{ to, label, short, icon, count }]. The first four become tabs.
  */
 function DashboardLayout({ role, links, cartCount = 0, onCartClick, children }) {
     const { user, logout } = useAuth();

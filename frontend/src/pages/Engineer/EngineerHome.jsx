@@ -2,6 +2,7 @@ import React from 'react';
 import { Bug, MessageSquare, Package, Star, Store, Video } from 'lucide-react';
 
 import { Badge, Button, Columns, EmptyState, Notice, PageHeader, Panel, RowList, StatGrid } from '../../components/ui';
+import { NewOrdersNotice } from '../../components/commerce/SellerOrders';
 import { useAuth } from '../../context/AuthContext';
 import { averageRating } from '../../utils/format';
 import { isLowStock } from '../../utils/products';
@@ -13,7 +14,7 @@ const ACTIONS = [
     { key: 'feedback', to: '/engineer/feedback', icon: Star, title: 'Read farmer feedback' },
 ];
 
-function EngineerHome({ consultations, upcomingCalls, reviews, listings: { products, loading } }) {
+function EngineerHome({ consultations, upcomingCalls, reviews, listings: { products, loading }, newOrders }) {
     const { user } = useAuth();
 
     const pending = consultations.filter(({ status }) => status === 'pending');
@@ -26,7 +27,8 @@ function EngineerHome({ consultations, upcomingCalls, reviews, listings: { produ
     return (
         <>
             <PageHeader title={`Welcome back, ${user?.name}`} />
-            <Notice>Consultations, calls and ratings show sample data. Your store is live.</Notice>
+            <NewOrdersNotice count={newOrders} to="/engineer/orders" />
+            <Notice>Consultations, calls and ratings show sample data. Your store and orders are live.</Notice>
 
             <StatGrid
                 items={[

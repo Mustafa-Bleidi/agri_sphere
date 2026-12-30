@@ -19,11 +19,12 @@ class PurchasedOrderItem extends Model
         'quantity',
         'price',
         'price_per_unit',
+        'status',
     ];
 
     public function purchasedOrder() : BelongsTo
     {//                                                 foreign key           local key
-        return $this->belongsTo(purchasedOrder::class, 'purchased_order_id', 'purchased_order_id');
+        return $this->belongsTo(PurchasedOrder::class, 'purchased_order_id', 'purchased_order_id');
     }
 
     public function purchasedProduct() : BelongsTo

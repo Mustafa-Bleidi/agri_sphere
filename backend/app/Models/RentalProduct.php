@@ -13,6 +13,9 @@ class RentalProduct extends Model
 
     protected $primaryKey = 'rental_product_id';
 
+    // The key is copied from the parent row. Without this, MySQL resets it to 0 on save.
+    public $incrementing = false;
+
     protected $fillable = [
         'rental_product_id',
         'product_type',

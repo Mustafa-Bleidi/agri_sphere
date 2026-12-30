@@ -2,13 +2,14 @@ import React from 'react';
 import { CircleCheck, Package, ShoppingBasket, Tractor, Wrench } from 'lucide-react';
 
 import { Button, Columns, EmptyState, Notice, PageHeader, Panel, RowList, Skeleton, StatGrid, StatusBadge } from '../../components/ui';
+import { NewOrdersNotice } from '../../components/commerce/SellerOrders';
 import { useAuth } from '../../context/AuthContext';
 import { formatPrice } from '../../utils/format';
 import { RENT_STATUSES, isRentalProduct } from '../../utils/products';
 
 const rentStatus = (product) => product.rental_product?.rent_product_status;
 
-function DealerHome({ listings: { products, loading, error, reload } }) {
+function DealerHome({ listings: { products, loading, error, reload }, newOrders }) {
     const { user } = useAuth();
 
     const rentals = products.filter(isRentalProduct);
@@ -18,6 +19,7 @@ function DealerHome({ listings: { products, loading, error, reload } }) {
     return (
         <>
             <PageHeader title={`Welcome back, ${user?.name}`} />
+            <NewOrdersNotice count={newOrders} to="/dealer/orders" />
 
             {error && <Notice tone="danger" action={<Button variant="secondary" size="sm" onClick={reload}>Try again</Button>}>{error}</Notice>}
 
