@@ -15,6 +15,7 @@ use App\Http\Controllers\front\ProductController as FrontProductController;
 use App\Http\Controllers\front\AccountController;
 use App\Http\Controllers\TempImageController;
 use App\Http\Controllers\PlantDiagnosisController;
+use App\Http\Controllers\SellerOrderController;
 use App\Http\Controllers\SmartAlertController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -140,6 +141,12 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::post('save-dealer-product', [DealerProductController::class, 'saveDealerProduct']);
         Route::put('update-dealer-product/{id}', [DealerProductController::class, 'updateDealerProduct']);
         Route::delete('delete-dealer-product/{id}', [DealerProductController::class, 'deleteDealerProduct']);
+    });
+
+    // ========== Seller Order Routes (orders placed for the seller's own products) ==========
+    Route::group(['middleware' => 'check.any.role:engineer,dealer'], function() {
+        Route::get('get-seller-orders', [SellerOrderController::class, 'index']);
+        Route::post('update-seller-order/{id}', [SellerOrderController::class, 'update']);
     });
 
     // ========== Product Image Routes (Image APIs) ==========

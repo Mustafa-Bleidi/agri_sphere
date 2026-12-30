@@ -3,7 +3,7 @@ import Button from './Button';
 import Modal, { ModalActions } from './Modal';
 import { Notice } from './Feedback';
 
-function ConfirmDialog({ title, message, confirmLabel, busy, error, onConfirm, onCancel }) {
+function ConfirmDialog({ title, message, confirmLabel, cancelLabel = 'Cancel', busy, error, onConfirm, onCancel }) {
     return (
         <Modal
             size="sm"
@@ -11,7 +11,7 @@ function ConfirmDialog({ title, message, confirmLabel, busy, error, onConfirm, o
             onClose={onCancel}
             footer={
                 <ModalActions>
-                    <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+                    <Button variant="secondary" onClick={onCancel}>{cancelLabel}</Button>
                     <Button variant="danger" loading={busy} onClick={onConfirm}>{confirmLabel}</Button>
                 </ModalActions>
             }

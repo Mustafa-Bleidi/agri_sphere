@@ -254,6 +254,10 @@ class OrderService
 
     // This method will update a single order in DB with specific ID
     public static function updateOrder(Request $request, Order $order) {
+        return DB::transaction(fn () => OrderService::applyOrderUpdate($request, $order));
+    }
+
+    private static function applyOrderUpdate(Request $request, Order $order) {
 
         if ( $order->order_type ) {
 
@@ -276,6 +280,79 @@ class OrderService
                 return $rentalOrder;
             }
         }
+    }
+
+    // Moves order items to a status. Cancelling an item returns its quantity to
+    // the stock, reopening it takes the quantity again.
+    public static function setItemsStatus($items, string $status) {
+        foreach ( $items as $item ) {
+            if ( $status == 'cancelled' && $item->status != 'cancelled' ) {
+                Product::where('product_id', $item->purchased_product_id)
+                    ->whereNotNull('stock_quantity')
+                    ->increment('stock_quantity', $item->quantity);
+            }
+            else if ( $status != 'cancelled' && $item->status == 'cancelled' ) {
+                OrderService::takeFromStock($item->purchased_product_id, $item->quantity);
+            }
+
+            $item->status = $status;
+            $item->save();
+        }
+    }
+
+    // The status of a group of items: the least advanced one that is not cancelled
+    public static function statusOfItems($items) {
+        foreach ( OrderService::$allowedOrderStatus as $status ) {
+            if ( $items->contains('status', $status) ) return $status;
+        }
+
+        return null;
+    }
+
+    // Brings the status and the totals of an order in line with its items. A fully
+    // cancelled order keeps its totals, as a record of what was ordered.
+    public static function refreshPurchasedOrder(PurchasedOrder $purchasedOrder) {
+        $items = $purchasedOrder->purchasedOrderItems()->get();
+        $active = $items->where('status', '!=', 'cancelled');
+
+        $purchasedOrder->order_status = OrderService::statusOfItems($items) ?? $purchasedOrder->order_status;
+
+        if ( $active->isNotEmpty() ) {
+            $purchasedOrder->subtotal = $active->sum('price');
+            $purchasedOrder->grand_total = $purchasedOrder->subtotal + $purchasedOrder->shipping_fee;
+
+            Payment::where('order_id', $purchasedOrder->purchased_order_id)
+                ->update(['amount' => $purchasedOrder->grand_total]);
+        }
+
+        $purchasedOrder->save();
+    }
+
+    // Confirmed and active rentals hold the equipment, all other statuses free it
+    public static function setRentalStatus(RentalOrder $rentalOrder, string $status) {
+        $holding = ['confirmed', 'active'];
+        $wasHolding = in_array($rentalOrder->rental_status, $holding);
+        $isHolding = in_array($status, $holding);
+
+        $rentalProduct = RentalProduct::lockForUpdate()->find($rentalOrder->rental_product_id);
+
+        if ( $isHolding && !$wasHolding ) {
+            if ( $rentalProduct->rent_product_status != 'available' ) {
+                throw ValidationException::withMessages([
+                    'status' => 'This equipment is not available right now, so the rental cannot be confirmed.',
+                ]);
+            }
+
+            $rentalProduct->rent_product_status = 'rented';
+            $rentalProduct->save();
+        }
+        else if ( $wasHolding && !$isHolding && $rentalProduct->rent_product_status == 'rented' ) {
+            $rentalProduct->rent_product_status = 'available';
+            $rentalProduct->save();
+        }
+
+        $rentalOrder->rental_status = $status;
+        $rentalOrder->save();
     }
 
     // This method will delete a single order in DB
@@ -375,33 +452,17 @@ class OrderService
         return $product;
     }
 
-    private static function returnToStock(PurchasedOrder $purchasedOrder) {
-        foreach ( $purchasedOrder->purchasedOrderItems as $item ) {
-            Product::where('product_id', $item->purchased_product_id)
-                ->whereNotNull('stock_quantity')
-                ->increment('stock_quantity', $item->quantity);
-        }
-    }
-
     private static function editPurchasedOrder($request, $order) {
-        $purchasedOrder = PurchasedOrder::find($order->order_id);
+        $purchasedOrder = PurchasedOrder::with('purchasedOrderItems')->find($order->order_id);
+        $items = $purchasedOrder->purchasedOrderItems;
 
-        $wasCancelled = $purchasedOrder->order_status == 'cancelled';
-        $isCancelled = $request->order_status == 'cancelled';
+        // Items that a seller cancelled stay cancelled, unless the whole order is reopened
+        if ( $purchasedOrder->order_status != 'cancelled' ) $items = $items->where('status', '!=', 'cancelled');
 
-        // Cancelling frees the reserved stock, reopening reserves it again.
-        DB::transaction(function () use ($purchasedOrder, $request, $wasCancelled, $isCancelled) {
-            if ( $isCancelled && !$wasCancelled ) {
-                OrderService::returnToStock($purchasedOrder);
-            }
-            else if ( $wasCancelled && !$isCancelled ) {
-                foreach ( $purchasedOrder->purchasedOrderItems as $item )
-                    OrderService::takeFromStock($item->purchased_product_id, $item->quantity);
-            }
+        OrderService::setItemsStatus($items, $request->order_status);
 
-            $purchasedOrder->order_status = $request->order_status;
-            $purchasedOrder->save();
-        });
+        $purchasedOrder->order_status = $request->order_status;
+        OrderService::refreshPurchasedOrder($purchasedOrder);
 
         $purchasedOrder = PurchasedOrder::select(
                 'U.username',
@@ -424,11 +485,10 @@ class OrderService
     private static function editRentalOrder($request, $order) {
         $rentalOrder = RentalOrder::find($order->order_id);
 
-        $rentalOrder->rental_status = $request->rental_status;
         $rentalOrder->pickup_status = $request->pickup_status;
         $rentalOrder->dropoff_status = $request->dropoff_status;
 
-        $rentalOrder->save();
+        OrderService::setRentalStatus($rentalOrder, $request->rental_status);
 
         $rentalOrder = RentalOrder::select(
                 'U.username',

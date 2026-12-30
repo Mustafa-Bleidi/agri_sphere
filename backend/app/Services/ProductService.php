@@ -5,10 +5,13 @@ namespace App\Services;
 use App\Http\Requests\product\StoreProductRequest;
 use App\Http\Requests\product\UpdateProductRequest;
 use App\Models\Product;
+use App\Models\PurchasedOrderItem;
 use App\Models\PurchasedProduct;
+use App\Models\RentalOrder;
 use App\Models\RentalProduct;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class ProductService
 {
@@ -226,6 +229,18 @@ class ProductService
         $product = Product::find($id);
 
         if ( $product == null ) return null;
+
+        // Deleting a product also deletes its lines from every order it is in
+        $hasOrders = PurchasedOrderItem::where('purchased_product_id', $id)->exists()
+            || RentalOrder::where('rental_product_id', $id)->exists();
+
+        if ( $hasOrders ) {
+            throw ValidationException::withMessages([
+                'product' => $product->product_type == 'rental_product'
+                    ? 'This equipment has rental orders, so it cannot be deleted. Set its status to "Out of service" instead.'
+                    : 'This product has orders, so it cannot be deleted. Set its stock to 0 instead.',
+            ]);
+        }
 
         $product->delete();
 

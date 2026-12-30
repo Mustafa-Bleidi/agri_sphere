@@ -13,6 +13,9 @@ class RentalOrder extends Model
 
     protected $primaryKey = 'rental_order_id';
 
+    // The key is copied from the parent row. Without this, MySQL resets it to 0 on save.
+    public $incrementing = false;
+
     protected $fillable = [
         'rental_order_id',
         'rental_product_id',
@@ -38,7 +41,7 @@ class RentalOrder extends Model
 
     public function order() : BelongsTo
     {//                                       foreign key  local key
-        return $this->belongsTo(Order::class, 'order_id', 'rental_order_id');
+        return $this->belongsTo(Order::class, 'rental_order_id', 'order_id');
     }
 
     public function rentalProduct() : BelongsTo

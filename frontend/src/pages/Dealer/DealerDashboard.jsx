@@ -1,28 +1,36 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router';
-import { House, Package, Star } from 'lucide-react';
+import { ClipboardList, House, Package, Star } from 'lucide-react';
 
 import { dealerProductApi } from '../../api/products';
 import ListingsManager from '../../components/commerce/ListingsManager';
+import SellerOrders from '../../components/commerce/SellerOrders';
 import FeedbackPage from '../../components/feedback/FeedbackPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { dealerReviews } from '../../data/demo';
 import useProductListings from '../../hooks/useProductListings';
+import useSellerOrders from '../../hooks/useSellerOrders';
 import DealerHome from './DealerHome';
+
+const ORDERS_PATH = '/dealer/orders';
 
 const NAV_LINKS = [
     { to: '/dealer/home', label: 'Home', icon: House },
+    { to: ORDERS_PATH, label: 'Orders', icon: ClipboardList },
     { to: '/dealer/products', label: 'Products', icon: Package },
     { to: '/dealer/feedback', label: 'Feedback', icon: Star },
 ];
 
 function DealerDashboard() {
     const listings = useProductListings(dealerProductApi);
+    const orders = useSellerOrders(listings.reload);
+    const links = NAV_LINKS.map((link) => (link.to === ORDERS_PATH ? { ...link, count: orders.newCount } : link));
 
     return (
-        <DashboardLayout role="Dealer" links={NAV_LINKS}>
+        <DashboardLayout role="Dealer" links={links}>
             <Routes>
-                <Route path="home" element={<DealerHome listings={listings} />} />
+                <Route path="home" element={<DealerHome listings={listings} newOrders={orders.newCount} />} />
+                <Route path="orders" element={<SellerOrders seller={orders} />} />
                 <Route
                     path="products"
                     element={

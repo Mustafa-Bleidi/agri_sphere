@@ -6,6 +6,10 @@ export const orderStatus = (order) => (isRental(order) ? order.rental_status : o
 export const orderTotal = (order) =>
     (isRental(order) ? order.rental_total_amount ?? order.total_amount : order.grand_total) ?? order.amount ?? 0;
 
+// For a seller's orders, where `status` covers only the seller's own part.
+export const isNewOrder = (order) => ['pending', 'quote'].includes(order.status);
+export const isClosedOrder = (order) => ['delivered', 'completed', 'cancelled', 'no_show'].includes(order.status);
+
 const COMMON = {
     discount_amount: 0,
     cancelled_at: null,

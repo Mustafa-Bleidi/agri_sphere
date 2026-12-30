@@ -13,6 +13,9 @@ class PurchasedOrder extends Model
 
     protected $primaryKey = 'purchased_order_id';
 
+    // The key is copied from the parent row. Without this, MySQL resets it to 0 on save.
+    public $incrementing = false;
+
     protected $fillable = [
         'purchased_order_id',
         'shipping_address_id',
@@ -33,7 +36,7 @@ class PurchasedOrder extends Model
 
     public function order() : BelongsTo
     {//                                       foreign key   local key
-        return $this->belongsTo(Order::class, 'order_id', 'purchased_order_id');
+        return $this->belongsTo(Order::class, 'purchased_order_id', 'order_id');
     }
 
     public function shippingAddress() : BelongsTo

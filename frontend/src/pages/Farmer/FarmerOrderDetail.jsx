@@ -4,14 +4,11 @@ import { ArrowLeft } from 'lucide-react';
 
 import { getOrderDetails } from '../../api/orders';
 import { Button, Notice, PageHeader, Panel, Skeleton, StatusBadge } from '../../components/ui';
-import { formatAddress, formatPrice, humanize } from '../../utils/format';
+import { formatAddress, formatDays, formatPrice, humanize } from '../../utils/format';
 import { isRental, orderStatus, orderTotal, orderTypeLabel } from '../../utils/orders';
 import styles from './FarmerOrderDetail.module.css';
 
 const PAYMENT_METHODS = { cod: 'Cash on delivery' };
-
-// Older rentals have no recorded number of days.
-const formatDays = (days) => days && `${days} ${Number(days) === 1 ? 'day' : 'days'}`;
 
 function OrderBody({ order }) {
     const rental = isRental(order);
@@ -21,6 +18,8 @@ function OrderBody({ order }) {
             id: item.purchased_order_item_id,
             name: `${item.name} × ${item.quantity}`,
             price: formatPrice(item.price),
+            // Sellers handle their own items, so one can be ahead of the order.
+            status: item.status !== order.order_status && item.status,
         }));
 
     return (
@@ -31,7 +30,7 @@ function OrderBody({ order }) {
 
             <Panel title={rental ? 'Equipment' : 'Items'}>
                 <ul className={styles.lines}>
-                    {lines.map(({ id, name, price }) => <li key={id}><span>{name}</span>{price && <span>{price}</span>}</li>)}
+                    {lines.map(({ id, name, price, status }) => <li key={id}><span>{name} {status && <StatusBadge status={status} />}</span>{price && <span>{price}</span>}</li>)}
                     <li className={styles.total}><span>Total</span><span>{formatPrice(orderTotal(order))}</span></li>
                 </ul>
             </Panel>

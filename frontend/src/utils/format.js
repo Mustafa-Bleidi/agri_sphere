@@ -31,3 +31,13 @@ export function toDateInput(date) {
     const pad = (number) => String(number).padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+export function formatDate(value) {
+    return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Empty for older rentals, which have no recorded number of days. */
+export function formatDays(days) {
+    if (!days) return '';
+    return `${days} ${Number(days) === 1 ? 'day' : 'days'}`;
+}
