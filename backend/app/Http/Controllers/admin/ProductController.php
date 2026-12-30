@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\product\StoreProductRequest;
 use App\Http\Requests\product\UpdateProductRequest;
+use App\Models\ManagementUserProduct;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\PurchasedProduct;
@@ -192,8 +193,12 @@ class ProductController extends Controller
         if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
 
 
+        $product = $this->findManageableProduct($request, $request->product_id);
+
+        if ( $product == null ) return ResponseService::itemNotFoundResponse($this->itemName, $request->product_id);
+
         $image = $request->file('image');
-        $imageName = $request->product_id.'-'.time().'.'.$image->extension(); // 17-23224242.jpg
+        $imageName = $product->product_id.'-'.time().'.'.$image->extension(); // 17-23224242.jpg
 
         // Large Thumbnail
         
@@ -211,7 +216,7 @@ class ProductController extends Controller
         // Insert a record in product_images table
         $productImage = new ProductImage();
         $productImage->image = $imageName;
-        $productImage->product_id = $request->product_id;
+        $productImage->product_id = $product->product_id;
         $productImage->save();
 
         return response()->json([
@@ -223,7 +228,7 @@ class ProductController extends Controller
 
     // This method will update default product image
     public function updateDefaultImage(Request $request) {
-        $product = Product::find($request->product_id);
+        $product = $this->findManageableProduct($request, $request->product_id);
 
         if ( $product == null ) return ResponseService::itemNotFoundResponse($this->itemName, $request->product_id);
 
@@ -237,10 +242,10 @@ class ProductController extends Controller
     }
 
     // This method will delete product image
-    public function deleteProductImage(string $id) {
+    public function deleteProductImage(Request $request, string $id) {
         $productImage = ProductImage::find($id);
 
-        if ( $productImage == null ) {
+        if ( $productImage == null || $this->findManageableProduct($request, $productImage->product_id) == null ) {
             return response()->json([
                 'status' => 404,
                 'message' => 'Image not found',
@@ -256,5 +261,21 @@ class ProductController extends Controller
             'status' => 200,
             'message' => 'product image deleted successfully',
         ], 200);
+    }
+
+    // Admins manage every product, engineers and dealers only their own
+    private function findManageableProduct(Request $request, $productId) {
+        $user = $request->user();
+
+        if ( !$user->hasRole(['superadmin', 'admin']) ) {
+            $owns = ManagementUserProduct::where([
+                'user_id' => $user->user_id,
+                'product_id' => $productId,
+            ])->exists();
+
+            if ( !$owns ) return null;
+        }
+
+        return Product::find($productId);
     }
 }

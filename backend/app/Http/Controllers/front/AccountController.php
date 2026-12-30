@@ -93,7 +93,8 @@ class AccountController extends Controller
     }
 
     public function getOrderDetails(string $id) {
-        $order = Order::find($id);
+        // Someone else's order gets the same answer as one that does not exist
+        $order = Order::where('user_id', Auth::user()->user_id)->find($id);
 
         if ( $order == null ) return ResponseService::itemNotFoundResponse("Order", $id);
 

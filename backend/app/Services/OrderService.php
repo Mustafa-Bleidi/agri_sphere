@@ -7,12 +7,16 @@ use App\Http\Requests\order\rentalOrder\StoreRentalOrderRequest;
 use App\Http\Requests\order\StoreOrderRequest;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\PurchasedOrder;
+use App\Models\PurchasedOrderItem;
 use App\Models\RentalOrder;
+use App\Models\RentalProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
@@ -27,7 +31,7 @@ class OrderService
         'pending',
         'completed',
         'failed',
-        'refuneded',
+        'refunded',
     ];
 
     // Define allowed order status in a constant
@@ -159,22 +163,93 @@ class OrderService
         }
     }
 
-    // This method will store a single purchased order in DB
+    // This method will store a purchased order with its items, address and payment,
+    // or nothing at all. Names and prices come from the DB, never from the request.
     public static function storePurchasedOrder(StorePurchasedOrderRequest $request) {
-        $data = $request->validated();
+        return DB::transaction(function () use ($request) {
+            $items = [];
+            $subtotal = 0;
 
-        $purchased_order = OrderService::savePurchasedOrder($request, $data);
+            foreach ( $request->cart as $line ) {
+                $quantity = (int) $line['quantity'];
+                $product = OrderService::takeFromStock($line['purchased_product_id'], $quantity);
+                $unitPrice = $product->purchasedProduct->price;
+                $price = round($unitPrice * $quantity, 2);
+                $subtotal += $price;
 
-        return $purchased_order;
+                $items[] = [
+                    'purchased_product_id' => $product->product_id,
+                    'name' => $product->name,
+                    'quantity' => $quantity,
+                    'price' => $price,
+                    'price_per_unit' => $unitPrice,
+                ];
+            }
+
+            $order = OrderService::saveOrder($request, 'purchased_order');
+            $address = AddressService::storeAddress($request);
+
+            $purchasedOrder = new PurchasedOrder();
+            $purchasedOrder->purchased_order_id = $order->order_id;
+            $purchasedOrder->order_type = 'purchased_order';
+            $purchasedOrder->order_status = 'pending';
+            $purchasedOrder->shipping_address_id = $address->address_id;
+            $purchasedOrder->subtotal = $subtotal;
+            $purchasedOrder->shipping_fee = $request->shipping_fee;
+            $purchasedOrder->grand_total = $subtotal + $request->shipping_fee;
+            $purchasedOrder->save();
+
+            foreach ( $items as $item ) {
+                $orderItem = new PurchasedOrderItem();
+                $orderItem->purchased_order_id = $order->order_id;
+
+                foreach ( $item as $field => $value ) $orderItem->$field = $value;
+
+                $orderItem->save();
+            }
+
+            PaymentService::storePayment($request, $order, $purchasedOrder->grand_total);
+
+            return $purchasedOrder;
+        });
     }
 
-    // This method will store a single rental order in DB
-    public static function storeRentalOrder(StoreRentalOrderRequest $request, $rental_product_id) {
-        $data = $request->validated();
+    // This method will store a rental order with its address and payment, or nothing
+    // at all. The amount is the product's own daily rate times the number of days.
+    public static function storeRentalOrder(StoreRentalOrderRequest $request) {
+        return DB::transaction(function () use ($request) {
+            $rentalProduct = RentalProduct::find($request->rental_product_id);
 
-        $rental_order = OrderService::saveRentalOrder($request, $data, $rental_product_id);
+            if ( $rentalProduct == null || $rentalProduct->rent_product_status != 'available' ) {
+                throw ValidationException::withMessages([
+                    'rental_product_id' => 'This equipment is not available for rent right now.',
+                ]);
+            }
 
-        return $rental_order;
+            $days = (int) ($request->days ?? 1);
+            $amount = round($rentalProduct->daily_base_rate * $days, 2);
+
+            $order = OrderService::saveOrder($request, 'rental_order');
+            $address = AddressService::storeAddress($request);
+
+            $rentalOrder = new RentalOrder();
+            $rentalOrder->rental_order_id = $order->order_id;
+            $rentalOrder->rental_product_id = $rentalProduct->rental_product_id;
+            $rentalOrder->pickup_location_id = $address->address_id;
+            $rentalOrder->order_type = 'rental_order';
+            $rentalOrder->rental_days = $days;
+            $rentalOrder->rental_status = 'quote';
+            $rentalOrder->pickup_status = 'pending';
+            $rentalOrder->dropoff_status = 'pending';
+            $rentalOrder->base_rental_amount = $amount;
+            $rentalOrder->tax_amount = 0;
+            $rentalOrder->total_amount = $amount;
+            $rentalOrder->save();
+
+            PaymentService::storePayment($request, $order, $amount);
+
+            return $rentalOrder;
+        });
     }
 
     // This method will update a single order in DB with specific ID
@@ -264,67 +339,69 @@ class OrderService
 
     // ========================= Private Static Methods =========================
 
-    private static function saveOrder($request, $data) {
+    private static function saveOrder($request, $orderType) {
         $order = new Order();
 
         $order->user_id = $request->user()->user_id;
-        $order->order_type = $data["order_type"];
+        $order->order_type = $orderType;
         $order->order_date = Carbon::now();
-        $order->discount_amount = $request->discount_amount;
-        $order->cancelled_at = $request->cancelled_at;
-        $order->cancellation_reason = $request->cancellation_reason;
 
         $order->save();
 
         return $order;
     }
 
-    private static function savePurchasedOrder(StorePurchasedOrderRequest $request, $data) {
-        $order = OrderService::saveOrder($request, $data);
+    // Reserves the quantity of a product that is on sale. A null stock means that
+    // the seller does not track it, so it has no limit.
+    private static function takeFromStock($productId, int $quantity) {
+        $product = Product::with('purchasedProduct')->lockForUpdate()->find($productId);
 
-        $purchased_order = new PurchasedOrder();
+        if ( $product == null || $product->purchasedProduct == null || !$product->purchasedProduct->is_active ) {
+            throw ValidationException::withMessages([
+                'cart' => 'A product in your cart is no longer available. Remove it and try again.',
+            ]);
+        }
 
-        $purchased_order->purchased_order_id = $order->order_id;
+        if ( $product->stock_quantity !== null ) {
+            if ( $product->stock_quantity < $quantity ) {
+                throw ValidationException::withMessages([
+                    'cart' => "Only {$product->stock_quantity} of {$product->name} left in stock.",
+                ]);
+            }
 
-        $purchased_order->order_type = "purchased_order";
-        $purchased_order->subtotal = $data["subtotal"];
-        $purchased_order->grand_total = $data["grand_total"];
-        $purchased_order->order_status = $data["order_status"];
-        $purchased_order->required_date = $order->required_date;
-        $purchased_order->shipped_date = $order->shipped_date;
-        $purchased_order->shipping_fee = $data["shipping_fee"];
+            $product->decrement('stock_quantity', $quantity);
+        }
 
-        return $purchased_order;
+        return $product;
     }
 
-    private static function saveRentalOrder(StoreRentalOrderRequest $request, $data, $rental_product_id) {
-        $order = OrderService::saveOrder($request, $data);
-        
-        $rental_order = new RentalOrder();
-
-        $rental_order->rental_order_id = $order->order_id;
-        $rental_order->rental_product_id = $rental_product_id;
-
-        $rental_order->order_type = "rental_order";
-        $rental_order->actual_pickup_date = $request->actual_pickup_date;
-        $rental_order->actual_dropoff_date = $request->actual_dropoff_date;
-        $rental_order->rental_status = $data["rental_status"];
-        $rental_order->pickup_status = $data["pickup_status"];
-        $rental_order->dropoff_status = $data["dropoff_status"];
-        $rental_order->base_rental_amount = $data["base_rental_amount"];
-        $rental_order->tax_amount = $data["tax_amount"];
-        $rental_order->total_amount = $data["total_amount"];
-        $rental_order->refund_amount = $data["refund_amount"];
-
-        return $rental_order;
+    private static function returnToStock(PurchasedOrder $purchasedOrder) {
+        foreach ( $purchasedOrder->purchasedOrderItems as $item ) {
+            Product::where('product_id', $item->purchased_product_id)
+                ->whereNotNull('stock_quantity')
+                ->increment('stock_quantity', $item->quantity);
+        }
     }
 
     private static function editPurchasedOrder($request, $order) {
         $purchasedOrder = PurchasedOrder::find($order->order_id);
 
-        $purchasedOrder->order_status = $request->order_status;
+        $wasCancelled = $purchasedOrder->order_status == 'cancelled';
+        $isCancelled = $request->order_status == 'cancelled';
 
-        $purchasedOrder->save();
+        // Cancelling frees the reserved stock, reopening reserves it again.
+        DB::transaction(function () use ($purchasedOrder, $request, $wasCancelled, $isCancelled) {
+            if ( $isCancelled && !$wasCancelled ) {
+                OrderService::returnToStock($purchasedOrder);
+            }
+            else if ( $wasCancelled && !$isCancelled ) {
+                foreach ( $purchasedOrder->purchasedOrderItems as $item )
+                    OrderService::takeFromStock($item->purchased_product_id, $item->quantity);
+            }
+
+            $purchasedOrder->order_status = $request->order_status;
+            $purchasedOrder->save();
+        });
 
         $purchasedOrder = PurchasedOrder::select(
                 'U.username',

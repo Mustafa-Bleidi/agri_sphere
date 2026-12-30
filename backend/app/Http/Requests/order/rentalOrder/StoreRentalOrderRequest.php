@@ -63,10 +63,12 @@ class StoreRentalOrderRequest extends FormRequest
             'rental_status' => 'required|string|in:'.implode(',', $allowedRentStatus),
             'pickup_status' => 'required|string|in:'.implode(',', $allowedPickupStatus),
             'dropoff_status' => 'required|string|in:'.implode(',', $allowedDropoffStatus),
-            'base_rental_amount' => 'required|numeric',
-            'tax_amount' => 'required|numeric',
+            'days' => 'nullable|integer|min:1|max:365',
+            // Amounts are calculated on the server, see OrderService.
+            'base_rental_amount' => 'nullable|numeric',
+            'tax_amount' => 'nullable|numeric',
             'insurance_total' => 'nullable|numeric',
-            'total_amount' => 'required|numeric',
+            'total_amount' => 'nullable|numeric',
             'refund_amount' => 'nullable|numeric',
         ];
     }

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\ManagementUserProduct;
+use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,5 +73,29 @@ class EngineerProductTest extends TestCase
     public function test_a_guest_cannot_access_protected_routes(): void
     {
         $this->getJson('/api/get-engineer-products')->assertStatus(401);
+    }
+
+    public function test_a_seller_cannot_change_the_images_of_another_sellers_product(): void
+    {
+        $owner = $this->makeUserWithRole('engineer');
+        $category = Category::create(['name' => 'Medicine', 'is_active' => true]);
+        $product = Product::create(['category_id' => $category->category_id, 'product_type' => 'purchased_product', 'name' => 'Seeds', 'sku' => 'SKU-IMG', 'image' => 'own.jpg']);
+        ManagementUserProduct::create(['user_id' => $owner->user_id, 'product_id' => $product->product_id]);
+        $image = new ProductImage();
+        $image->product_id = $product->product_id;
+        $image->image = 'missing-test-file.jpg';
+        $image->save();
+
+        $payload = ['product_id' => $product->product_id, 'image' => 'other.jpg'];
+
+        Sanctum::actingAs($this->makeUserWithRole('dealer'), ['*']);
+        $this->postJson('/api/change-product-default-image', $payload)->assertStatus(404);
+        $this->deleteJson('/api/delete-product-image/'.$image->getKey())->assertStatus(404);
+        $this->assertSame('own.jpg', $product->fresh()->image);
+
+        Sanctum::actingAs($owner, ['*']);
+        $this->postJson('/api/change-product-default-image', $payload)->assertStatus(200);
+        $this->deleteJson('/api/delete-product-image/'.$image->getKey())->assertStatus(200);
+        $this->assertSame('other.jpg', $product->fresh()->image);
     }
 }

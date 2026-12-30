@@ -108,4 +108,18 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['email' => 'farmer@example.com']);
     }
+
+    public function test_the_rate_limit_is_counted_per_user_and_not_per_address(): void
+    {
+        // Farmers on the same network (one public IP) must not use up each other's limit.
+        foreach (range(1, 2) as $ignored) {
+            $farmer = User::factory()->create();
+            $farmer->syncRoles('farmer');
+
+            $this->actingAs($farmer, 'sanctum')
+                ->getJson('/api/get-orders')
+                ->assertStatus(200)
+                ->assertHeader('X-RateLimit-Remaining', 59);
+        }
+    }
 }

@@ -10,10 +10,13 @@ import styles from './FarmerOrderDetail.module.css';
 
 const PAYMENT_METHODS = { cod: 'Cash on delivery' };
 
+// Older rentals have no recorded number of days.
+const formatDays = (days) => days && `${days} ${Number(days) === 1 ? 'day' : 'days'}`;
+
 function OrderBody({ order }) {
     const rental = isRental(order);
     const lines = rental
-        ? [{ id: 'rental', name: order.rental_product?.product?.name ?? 'Rental equipment' }]
+        ? [{ id: 'rental', name: order.rental_product?.product?.name ?? 'Rental equipment', price: formatDays(order.rental_days) }]
         : (order.purchased_order_items ?? []).map((item) => ({
             id: item.purchased_order_item_id,
             name: `${item.name} × ${item.quantity}`,

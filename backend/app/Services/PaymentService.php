@@ -25,11 +25,18 @@ class PaymentService
         return $payments;
     }
 
-    // This method will store a single payment in DB
-    public static function storePayment($request) {
-        $data = $request->validated();
+    // This method will store the payment of a new order in DB. There is no payment
+    // gateway yet, so it always starts as pending: only an admin can complete it.
+    public static function storePayment($request, Order $order, $amount) {
+        $payment = new Payment();
 
-        $payment = PaymentService::savePayment($request, new Payment());
+        $payment->order_id = $order->order_id;
+        $payment->payment_method = $request->payment_method;
+        $payment->payment_status = 'pending';
+        $payment->amount = $amount;
+        $payment->transaction_id = $request->transaction_id;
+
+        $payment->save();
 
         return $payment;
     }
