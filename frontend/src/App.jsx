@@ -1,75 +1,55 @@
-import './App.css';
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 
+import AuthDialogs from './components/auth/AuthDialogs';
+import ProtectedRoute from './components/auth/ProtectedRoute';
+import PublicLayout from './components/layout/PublicLayout';
 import { AuthProvider } from './context/AuthContext';
 import { AuthModalProvider } from './context/AuthModalContext';
 import { ThemeProvider } from './context/ThemeContext';
-import ProtectedRoute from './components/auth/ProtectedRoute';
+import Home from './pages/public/Home';
 
-// public
-import Home from './pages/public/home/Home';
-import FQA from './pages/public/fqa/FQA';
-import Farmer from './pages/public/farmer/Farmer';
-import Engineer from './pages/public/engineer/Engineer';
-import Equipment from './pages/public/equipment/Equipment';
-import Contact from './pages/public/contact/Contact';
+// Everything but the landing page is loaded when first visited.
+const Contact = lazy(() => import('./pages/public/Contact'));
+const Engineer = lazy(() => import('./pages/public/Engineer'));
+const Equipment = lazy(() => import('./pages/public/Equipment'));
+const Faq = lazy(() => import('./pages/public/Faq'));
+const Farmer = lazy(() => import('./pages/public/Farmer'));
+const NotFound = lazy(() => import('./pages/public/NotFound'));
+const DealerDashboard = lazy(() => import('./pages/Dealer/DealerDashboard'));
+const EngineerDashboard = lazy(() => import('./pages/Engineer/EngineerDashboard'));
+const FarmerDashboard = lazy(() => import('./pages/Farmer/FarmerDashboard'));
 
-// dashboards
-import FarmerDashboard from './pages/Farmer/FarmerDashboard';
-import EngineerDashboard from './pages/Engineer/EngineerDashboard';
-import DealerDashboard from './pages/Dealer/DealerDashboard';
+const page = (element) => <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>{element}</Suspense>;
+const dashboard = (role, element) => <ProtectedRoute role={role}>{page(element)}</ProtectedRoute>;
 
 function App() {
-  return (
-    <ThemeProvider>
-      <AuthProvider>
-        <AuthModalProvider>
-          <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <Routes>
-              {/* Public marketing pages */}
-              <Route path='/' element={<Home />} />
-              <Route path='/fqa' element={<FQA />} />
-              <Route path='/farmer' element={<Farmer />} />
-              <Route path='/engineer' element={<Engineer />} />
-              <Route path='/equipment' element={<Equipment />} />
-              <Route path='/contact' element={<Contact />} />
+    return (
+        <ThemeProvider>
+            <AuthProvider>
+                <AuthModalProvider>
+                    <BrowserRouter basename={import.meta.env.BASE_URL}>
+                        <Routes>
+                            <Route element={<PublicLayout />}>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/fqa" element={page(<Faq />)} />
+                                <Route path="/farmer" element={page(<Farmer />)} />
+                                <Route path="/engineer" element={page(<Engineer />)} />
+                                <Route path="/equipment" element={page(<Equipment />)} />
+                                <Route path="/contact" element={page(<Contact />)} />
+                                <Route path="*" element={page(<NotFound />)} />
+                            </Route>
 
-              {/* Farmer dashboard (protected) */}
-              <Route
-                path='/farmer/*'
-                element={
-                  <ProtectedRoute role='farmer'>
-                    <FarmerDashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Engineer dashboard (protected) */}
-              <Route
-                path='/engineer/*'
-                element={
-                  <ProtectedRoute role='engineer'>
-                    <EngineerDashboard />
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* Dealer dashboard (protected) */}
-              <Route
-                path='/dealer/*'
-                element={
-                  <ProtectedRoute role='dealer'>
-                    <DealerDashboard />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </BrowserRouter>
-        </AuthModalProvider>
-      </AuthProvider>
-    </ThemeProvider>
-  );
-};
+                            <Route path="/farmer/*" element={dashboard('farmer', <FarmerDashboard />)} />
+                            <Route path="/engineer/*" element={dashboard('engineer', <EngineerDashboard />)} />
+                            <Route path="/dealer/*" element={dashboard('dealer', <DealerDashboard />)} />
+                        </Routes>
+                        <AuthDialogs />
+                    </BrowserRouter>
+                </AuthModalProvider>
+            </AuthProvider>
+        </ThemeProvider>
+    );
+}
 
 export default App;

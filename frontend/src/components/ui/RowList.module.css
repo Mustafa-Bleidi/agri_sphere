@@ -1,0 +1,45 @@
+.list { margin-inline: -0.75rem; }
+.list li + li { border-top: 1px solid var(--border); }
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 60px;
+    padding: 0.625rem 0.75rem;
+}
+
+.linkRow:hover { background: var(--surface-sunken); }
+
+.icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--brand-soft);
+    color: var(--on-brand-soft);
+}
+
+.text { flex: 1; min-width: 0; }
+.title { display: block; font-weight: 600; line-height: 1.4; }
+.meta { display: block; color: var(--ink-muted); font-size: var(--text-sm); }
+
+.aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem 1rem;
+    font-weight: 600;
+    text-align: end;
+}
+
+/* On phones, stack what sits at the end so the title keeps its width. */
+@media (max-width: 599px) {
+    .aside { flex-direction: column; flex-wrap: nowrap; align-items: flex-end; }
+}
+
+.chevron { flex: none; color: var(--ink-muted); }
+[dir='rtl'] .chevron { transform: scaleX(-1); }

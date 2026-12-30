@@ -1,0 +1,107 @@
+/* Design tokens. Components must use these and never raw colours, so both
+   themes stay in step. */
+:root {
+    color-scheme: light;
+
+    /* Surfaces */
+    --bg: #f6f8f1;
+    --surface: #ffffff;
+    --surface-sunken: #edf1e4;
+    --border: #dce3d0;
+    --border-strong: #87937b;
+
+    /* Text */
+    --ink: #1a2518;
+    --ink-muted: #536050;
+
+    /* Brand */
+    --brand: #205720;
+    --brand-hover: #174317;
+    --on-brand: #ffffff;
+    --brand-soft: #e2eed3;
+    --on-brand-soft: #1f4d1c;
+    --accent: #9bd03c;
+    --on-accent: #14270f;
+
+    /* Always-dark band (footer, CTA, hero scrim): same in both themes */
+    --deep: #143516;
+    --on-deep: #f3f8ea;
+    --on-deep-muted: #bdd0b2;
+
+    /* Status */
+    --success: #1c6b35;
+    --success-soft: #dcf3e0;
+    --warning: #8a4b00;
+    --warning-soft: #fdedc9;
+    --danger: #b3261e;
+    --danger-hover: #8f1d17;
+    --danger-soft: #fce4e1;
+    --info: #1b5a8a;
+    --info-soft: #deeefa;
+    --star: #d98a00;
+
+    --overlay: rgb(10 20 10 / 0.55);
+    --shadow-sm: 0 1px 2px rgb(20 40 15 / 0.07);
+    --shadow-md: 0 6px 20px rgb(20 40 15 / 0.1);
+    --shadow-lg: 0 20px 50px rgb(10 25 8 / 0.25);
+
+    /* Type */
+    --font-body: 'Inter', 'Cairo', system-ui, sans-serif;
+    --font-display: 'El Messiri', 'Cairo', Georgia, serif;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --title-sm: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+    --title-md: clamp(1.75rem, 1.35rem + 1.8vw, 2.625rem);
+    --title-lg: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+
+    /* Shape and rhythm */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-full: 999px;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    --section: clamp(3.5rem, 8vw, 6.5rem);
+    --content: 1200px;
+    --header-h: 68px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --bg: #0f1610;
+    --surface: #182119;
+    --surface-sunken: #212c21;
+    --border: #2d3a2d;
+    --border-strong: #6d7d69;
+
+    --ink: #e9f0e4;
+    --ink-muted: #a9b7a3;
+
+    --brand: #9bd03c;
+    --brand-hover: #b1e053;
+    --on-brand: #14270f;
+    --brand-soft: #26391f;
+    --on-brand-soft: #c5e79a;
+
+    --deep: #0c2310;
+
+    --success: #86dba0;
+    --success-soft: #173522;
+    --warning: #f3c169;
+    --warning-soft: #3a2b10;
+    --danger: #ff9d94;
+    --danger-hover: #ffb9b2;
+    --danger-soft: #431d1a;
+    --info: #92c8f2;
+    --info-soft: #15304a;
+    --star: #f2b13c;
+
+    --overlay: rgb(0 0 0 / 0.68);
+    --shadow-sm: none;
+    --shadow-md: 0 6px 20px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.6);
+}

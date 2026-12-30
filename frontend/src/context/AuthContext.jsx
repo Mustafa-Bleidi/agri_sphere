@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/auth';
 
 const AuthContext = createContext(null);
@@ -50,6 +50,18 @@ export function AuthProvider({ children }) {
         setToken(null);
         setUser(null);
     };
+
+    // The API client fires this when the server rejects our token, so the UI
+    // signs out too instead of showing a dashboard where every call fails.
+    useEffect(() => {
+        const handleUnauthorized = () => {
+            setToken(null);
+            setUser(null);
+        };
+
+        window.addEventListener('agrisphere:unauthorized', handleUnauthorized);
+        return () => window.removeEventListener('agrisphere:unauthorized', handleUnauthorized);
+    }, []);
 
     const value = useMemo(
         () => ({

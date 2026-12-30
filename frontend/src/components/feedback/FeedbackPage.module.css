@@ -1,0 +1,14 @@
+.review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block: 1rem;
+}
+
+.review + .review { border-top: 1px solid var(--border); }
+.review:last-child { padding-bottom: 0; }
+.farmer { font-weight: 600; }
+.meta { color: var(--ink-muted); font-size: var(--text-sm); }
+.side { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }

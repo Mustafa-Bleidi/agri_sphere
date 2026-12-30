@@ -1,0 +1,9 @@
+.header {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+}
+
+.header h1 { font-size: var(--title-lg); line-height: 1.1; }
+.topic { margin-top: 2.5rem; }
+.topic h2 { margin-bottom: 1rem; font-size: var(--title-sm); }

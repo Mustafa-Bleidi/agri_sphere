@@ -1,0 +1,45 @@
+.form { display: grid; gap: 1.25rem; }
+
+.items { margin-bottom: 1.5rem; }
+
+.item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.itemInfo { flex: 1 1 6rem; min-width: 0; }
+.itemName { font-weight: 600; }
+.itemPrice { color: var(--ink-muted); font-size: var(--text-sm); }
+
+.quantity {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.quantity button:disabled { opacity: 0.4; }
+
+.quantity span {
+    min-width: 1.75rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.summary { display: grid; gap: 0.75rem; }
+
+.total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.total span { color: var(--ink-muted); font-size: var(--text-sm); }
+.total strong { font-size: var(--text-xl); }

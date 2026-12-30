@@ -1,0 +1,14 @@
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 2rem;
+}
+
+.results strong {
+    display: block;
+    color: var(--brand);
+    font: 700 clamp(2.75rem, 6vw, 3.75rem) / 1.1 var(--font-display);
+}
+
+.results h3 { margin-top: 0.5rem; font-size: var(--text-lg); }
+.results p { margin-top: 0.25rem; color: var(--ink-muted); }

@@ -25,6 +25,7 @@ apiClient.interceptors.response.use(
         if (error.response?.status === 401) {
             localStorage.removeItem('agrisphere_token');
             localStorage.removeItem('agrisphere_user');
+            window.dispatchEvent(new Event('agrisphere:unauthorized'));
         }
 
         return Promise.reject(error);

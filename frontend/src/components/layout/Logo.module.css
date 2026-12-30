@@ -1,0 +1,26 @@
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font: 700 1.375rem / 1 var(--font-display);
+    white-space: nowrap;
+}
+
+.mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    overflow: hidden;
+}
+
+/* The artwork is a circle near the top of a taller transparent canvas. */
+.mark img {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+    object-position: 50% 12%;
+}

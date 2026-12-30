@@ -1,0 +1,69 @@
+.frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.table { width: 100%; border-collapse: collapse; text-align: start; }
+
+.table th,
+.table td {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    font-weight: 400;
+}
+
+.table thead th {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.table tbody tr + tr { border-top: 1px solid var(--border); }
+
+.name { display: block; font-weight: 600; }
+.category { color: var(--ink-muted); font-size: var(--text-sm); }
+.price { font-variant-numeric: tabular-nums; }
+.low { color: var(--warning); font-weight: 600; }
+
+.table .actions {
+    padding-inline: 0.5rem;
+    text-align: end;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .table,
+    .table tbody { display: block; }
+
+    .table thead { display: none; }
+
+    .table tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem 1rem;
+        padding: 1rem;
+    }
+
+    .table th,
+    .table td { padding: 0; }
+
+    .table tbody th { grid-column: 1 / -1; padding-inline-end: 96px; }
+
+    .table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--ink-muted);
+        font-size: var(--text-xs);
+    }
+
+    .table .actions {
+        position: absolute;
+        inset-block-start: 0.5rem;
+        inset-inline-end: 0.5rem;
+    }
+}

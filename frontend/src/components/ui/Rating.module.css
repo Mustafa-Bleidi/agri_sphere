@@ -1,0 +1,31 @@
+.rating { display: inline-flex; gap: 2px; }
+.filled { fill: var(--star); color: var(--star); }
+.empty { color: var(--border-strong); }
+
+.bars { display: grid; gap: 0.75rem; }
+
+.bar {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+}
+
+.barLabel { color: var(--ink-muted); }
+
+.track {
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--surface-sunken);
+    overflow: hidden;
+}
+
+.fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--star);
+}
+
+.barValue { text-align: end; font-variant-numeric: tabular-nums; }
