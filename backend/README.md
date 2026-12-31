@@ -38,6 +38,7 @@ This folder contains the Laravel (PHP) API for Agri Sphere. It exposes endpoints
    | `LOG_CHANNEL` | `stderr` |
    | `CORS_ALLOWED_ORIGINS` | `https://mustafa-bleidi.github.io` |
    | `GEMINI_API_KEY` | Optional, for Plant Doctor |
+   | `JITSI_BASE_URL` | Optional, your own Jitsi Meet server for video calls. The default is `https://meet.jit.si`. |
 
 4. Add a **Volume** to the service, mounted at `/app/public/uploads`. Without it, product photos are deleted on every deploy.
 5. Under **Networking**, generate a public domain.

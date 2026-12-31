@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import { getConsultations } from '../api/consultations';
 import usePolling from './usePolling';
 
-const REFRESH_SECONDS = 60;
+const REFRESH_SECONDS = 30;
 
-/** The signed-in farmer's or engineer's consultations, kept fresh for new messages. */
+/** The signed-in farmer's or engineer's consultations, kept fresh for new messages and calls. */
 export default function useConsultations() {
     const [consultations, setConsultations] = useState([]);
     const [loading, setLoading] = useState(true);

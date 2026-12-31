@@ -9,7 +9,7 @@ const farmerQuestions = [
     },
     {
         question: "How do I request a consultation with an agricultural engineer?",
-        answer: "You can request a text or video consultation directly from within the app. Your request will be forwarded to the appropriate engineer, and you will receive a notification when they are available.",
+        answer: "Open Consultations in your dashboard and choose \"Ask an engineer\". Your request goes to all engineers, and the first one available answers you in a chat. The engineer can also plan a video call with you.",
     },
     {
         question: "Will I receive notifications about government subsidies or offers?",
@@ -60,7 +60,7 @@ const farmerQuestions = [
 const engineerQuestions = [
     {
         question: "How do I receive consultation requests from farmers?",
-        answer: "Requests (text or video) will appear on your personal dashboard, with instant notifications when a new request is received.",
+        answer: "New requests appear on your dashboard, with a count in the menu. Accept one to start a chat with the farmer.",
     },
     {
         question: "When will I receive important alerts?",
@@ -73,7 +73,7 @@ const engineerQuestions = [
     },
     {
         question: "Can I make video calls with farmers?",
-        answer: "Yes, the platform supports live video calls within the app, facilitating remote diagnosis and consultation.",
+        answer: "Yes. Plan or start a video call from an active consultation. Calls open in Jitsi Meet, and the farmer joins with the link in the consultation.",
     },
     {
         question: "How do I list agricultural inputs for sale?",

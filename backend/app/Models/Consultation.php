@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Consultation extends Model
 {
@@ -39,6 +40,12 @@ class Consultation extends Model
     public function engineer() : BelongsTo
     {
         return $this->belongsTo(User::class, 'engineer_id', 'user_id');
+    }
+
+    // At most one call is planned at a time
+    public function nextCall() : HasOne
+    {
+        return $this->hasOne(ConsultationCall::class, 'consultation_id', 'consultation_id')->where('status', 'scheduled');
     }
 
     public function messages() : HasMany

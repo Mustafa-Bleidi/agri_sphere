@@ -14,8 +14,6 @@
 .call p { color: var(--ink-muted); font-size: var(--text-sm); }
 .callActions { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
-.form { display: grid; gap: 1rem; }
-
 @media (max-width: 559px) {
     .callActions { flex: 1 1 100%; }
     .callActions > * { flex: 1 1 auto; }

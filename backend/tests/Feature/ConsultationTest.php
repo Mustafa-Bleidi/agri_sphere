@@ -141,4 +141,50 @@ class ConsultationTest extends TestCase
         $this->assertSame(1200, getimagesize($publicPath.'/uploads/consultations/'.basename($url))[0]);
         File::deleteDirectory($publicPath);
     }
+
+    public function test_an_engineer_can_plan_move_and_finish_a_call(): void
+    {
+        $id = $this->accepted();
+
+        // 15:00 in Damascus is 12:00 UTC
+        $time = now()->addDay()->format('Y-m-d').'T15:00:00+03:00';
+        $call = $this->postJson("/api/consultations/{$id}/calls", ['scheduled_at' => $time])->assertStatus(200)->json('data');
+        $this->assertStringContainsString('T12:00:00', $call['scheduled_at']);
+        $this->assertMatchesRegularExpression('#^https://meet\.jit\.si/AgriSphere-\w{24}$#', $call['url']);
+        $this->postJson("/api/consultations/{$id}/calls")->assertStatus(422); // one at a time
+
+        // The farmer is told in the chat and gets the same link
+        $this->as($this->farmer)->getJson('/api/consultations')
+            ->assertJsonPath('data.0.unread_count', 1)
+            ->assertJsonPath('data.0.call.url', $call['url']);
+        $this->getJson('/api/calls')->assertJsonCount(1, 'data');
+
+        $this->as($this->engineer)->postJson("/api/calls/{$call['call_id']}/reschedule", ['scheduled_at' => now()->subHour()->toIso8601String()])->assertStatus(422);
+        $this->postJson("/api/calls/{$call['call_id']}/reschedule", ['scheduled_at' => now()->addDays(2)->toIso8601String()])->assertStatus(200)->assertJsonPath('data.url', $call['url']);
+        $this->postJson("/api/calls/{$call['call_id']}/complete")->assertStatus(200)->assertJsonPath('data.url', null);
+        $this->postJson("/api/calls/{$call['call_id']}/cancel")->assertStatus(422);
+        $this->getJson('/api/consultations')->assertJsonPath('data.0.call', null);
+        $this->getJson('/api/calls')->assertJsonPath('data.0.status', 'completed');
+    }
+
+    public function test_only_the_engineer_of_the_consultation_manages_its_calls(): void
+    {
+        $id = $this->accepted();
+        $callId = $this->postJson("/api/consultations/{$id}/calls")->assertStatus(200)->json('data.call_id');
+
+        $this->as($this->other)->postJson("/api/consultations/{$id}/calls")->assertStatus(404);
+        $this->postJson("/api/calls/{$callId}/cancel")->assertStatus(404);
+        $this->getJson('/api/calls')->assertJsonCount(0, 'data');
+        $this->as($this->farmer)->postJson("/api/calls/{$callId}/cancel")->assertStatus(401);
+    }
+
+    public function test_closing_a_consultation_cancels_its_call(): void
+    {
+        $id = $this->accepted();
+        $callId = $this->postJson("/api/consultations/{$id}/calls")->json('data.call_id');
+        $this->postJson("/api/consultations/{$id}/close")->assertStatus(200)->assertJsonPath('data.call', null);
+
+        $this->assertDatabaseHas('consultation_calls', ['call_id' => $callId, 'status' => 'cancelled']);
+        $this->postJson("/api/consultations/{$id}/calls")->assertStatus(422);
+    }
 }

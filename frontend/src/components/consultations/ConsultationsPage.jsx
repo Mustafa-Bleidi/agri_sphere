@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Inbox, MessageSquare, Plus, Star } from 'lucide-react';
+import { Check, Inbox, MessageSquare, Plus, Star, Video } from 'lucide-react';
 
+import { scheduleCall } from '../../api/calls';
 import { acceptConsultation, closeConsultation } from '../../api/consultations';
 import { reviewConsultation } from '../../api/reviews';
 import { getErrorMessage } from '../../utils/errors';
@@ -8,6 +9,8 @@ import { formatDate } from '../../utils/format';
 import ReviewModal from '../feedback/ReviewModal';
 import { Badge, Button, ConfirmDialog, EmptyState, Notice, PageHeader, Panel, Rating, Segmented, Skeleton, StatusBadge } from '../ui';
 import AskEngineerModal from './AskEngineerModal';
+import CallNotice from './CallNotice';
+import CallTimeModal from './CallTimeModal';
 import ConsultationChat from './ConsultationChat';
 import { CONSULTATION_TYPES } from './consultationTypes';
 import styles from './Consultations.module.css';
@@ -31,7 +34,7 @@ const ENGINEER = {
 
 const chatLabel = (unread) => (unread > 0 ? `Open chat (${unread} new)` : 'Open chat');
 
-function ConsultationCard({ item, asFarmer, busy, onAccept, onChat, onClose, onReview }) {
+function ConsultationCard({ item, asFarmer, busy, onAccept, onChat, onCall, onClose, onReview }) {
     const { label, tone } = CONSULTATION_TYPES[item.type] ?? CONSULTATION_TYPES.question;
     const pending = item.status === 'pending';
     const person = asFarmer ? item.engineer ?? (pending ? 'Waiting for an engineer' : 'No engineer') : item.farmer;
@@ -45,6 +48,7 @@ function ConsultationCard({ item, asFarmer, busy, onAccept, onChat, onClose, onR
             {pending && item.image_url && (
                 <a className={styles.photo} href={item.image_url} target="_blank" rel="noreferrer"><img src={item.image_url} alt="Sent with the request" loading="lazy" /></a>
             )}
+            {item.call && <CallNotice call={item.call} />}
             {item.rating && <p className={styles.rating}><Rating value={item.rating} /></p>}
 
             <div className={styles.actions}>
@@ -53,6 +57,7 @@ function ConsultationCard({ item, asFarmer, busy, onAccept, onChat, onClose, onR
                 {item.status === 'active' && (
                     <>
                         <Button size="sm" icon={MessageSquare} onClick={() => onChat(item)}>{chatLabel(item.unread_count)}</Button>
+                        {!asFarmer && !item.call && <Button size="sm" variant="secondary" icon={Video} onClick={() => onCall(item)}>Video call</Button>}
                         <Button size="sm" variant="secondary" onClick={() => onClose(item)}>Finish</Button>
                     </>
                 )}
@@ -75,6 +80,7 @@ function ConsultationsPage({ asFarmer = false, source: { consultations, loading,
     const [busy, setBusy] = useState(null); // id of the request being accepted
     const [asking, setAsking] = useState(false);
     const [chatId, setChatId] = useState(null);
+    const [calling, setCalling] = useState(null);
     const [reviewing, setReviewing] = useState(null);
     const [closing, setClosing] = useState(null);
     const [closeState, setCloseState] = useState({ busy: false, error: '' });
@@ -152,6 +158,7 @@ function ConsultationsPage({ asFarmer = false, source: { consultations, loading,
                                 busy={busy === item.consultation_id}
                                 onAccept={handleAccept}
                                 onChat={() => setChatId(item.consultation_id)}
+                                onCall={setCalling}
                                 onClose={askClose}
                                 onReview={setReviewing}
                             />
@@ -179,6 +186,20 @@ function ConsultationsPage({ asFarmer = false, source: { consultations, loading,
                     onClose={() => {
                         setChatId(null);
                         reload(); // the messages are read now
+                    }}
+                />
+            )}
+
+            {calling && (
+                <CallTimeModal
+                    title={`Video call with ${calling.farmer}`}
+                    allowNow
+                    onClose={() => setCalling(null)}
+                    onSave={async (time) => {
+                        await scheduleCall(calling.consultation_id, time);
+                        await reload();
+                        setCalling(null);
+                        setNotice({ tone: 'success', text: `${time ? 'The call is planned.' : 'The call is ready.'} You and the farmer can join it from this consultation.` });
                     }}
                 />
             )}

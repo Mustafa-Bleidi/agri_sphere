@@ -45,3 +45,8 @@ export function formatDays(days) {
     if (!days) return '';
     return `${days} ${Number(days) === 1 ? 'day' : 'days'}`;
 }
+
+/** Local time as HH:MM, for <input type="time">. */
+export function toTimeInput(date) {
+    return date.toTimeString().slice(0, 5);
+}

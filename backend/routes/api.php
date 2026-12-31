@@ -19,6 +19,7 @@ use App\Http\Controllers\PlantDiagnosisController;
 use App\Http\Controllers\SellerOrderController;
 use App\Http\Controllers\SellerReviewController;
 use App\Http\Controllers\SmartAlertController;
+use App\Http\Controllers\VideoCallController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -133,11 +134,16 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::post('consultations/{id}/close', [ConsultationController::class, 'close']);
         Route::get('consultations/{id}/messages', [ConsultationController::class, 'messages']);
         Route::post('consultations/{id}/messages', [ConsultationController::class, 'sendMessage']);
+        Route::get('calls', [VideoCallController::class, 'index']);
     });
 
     // ========== Engineer Routes (Engineer APIs) ==========
     Route::group(['middleware' => 'checkEngineerRole'], function() {
         Route::post('consultations/{id}/accept', [ConsultationController::class, 'accept']);
+        Route::post('consultations/{id}/calls', [VideoCallController::class, 'store']);
+        Route::post('calls/{id}/reschedule', [VideoCallController::class, 'reschedule']);
+        Route::post('calls/{id}/complete', [VideoCallController::class, 'complete']);
+        Route::post('calls/{id}/cancel', [VideoCallController::class, 'cancel']);
 
         // Engineer Product Routes (Engineer Product APIs)
         Route::get('get-engineer-products', [EngineerProductController::class, 'getEngineerProducts']);

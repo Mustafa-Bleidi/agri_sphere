@@ -6,6 +6,7 @@ import usePolling from '../../hooks/usePolling';
 import { getErrorMessage } from '../../utils/errors';
 import { formatDateTime } from '../../utils/format';
 import { IconButton, Modal, Notice, Skeleton } from '../ui';
+import CallNotice from './CallNotice';
 import styles from './ConsultationChat.module.css';
 
 const REFRESH_SECONDS = 5;
@@ -21,7 +22,7 @@ function Bubble({ mine, date, children }) {
 
 /** `asFarmer` decides which side the original request is shown on. */
 function ConsultationChat({ consultation, asFarmer, onClose }) {
-    const { consultation_id: id, topic, content, image_url: imageUrl, status, farmer, engineer, created_at: createdAt } = consultation;
+    const { consultation_id: id, topic, content, image_url: imageUrl, status, call, farmer, engineer, created_at: createdAt } = consultation;
     const [messages, setMessages] = useState(null);
     const [draft, setDraft] = useState('');
     const [sending, setSending] = useState(false);
@@ -92,6 +93,7 @@ function ConsultationChat({ consultation, asFarmer, onClose }) {
                 ))}
                 <li ref={endRef} aria-hidden="true" />
             </ul>
+            {call && <CallNotice call={call} />}
             {!messages && !error && <Skeleton count={2} label="Loading the messages" />}
             {error && <Notice tone="danger">{error}</Notice>}
         </Modal>
