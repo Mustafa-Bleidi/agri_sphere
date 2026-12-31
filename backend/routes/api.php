@@ -14,8 +14,10 @@ use App\Http\Controllers\farmer\OrderController as FarmerOrderController;
 use App\Http\Controllers\front\ProductController as FrontProductController;
 use App\Http\Controllers\front\AccountController;
 use App\Http\Controllers\TempImageController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\PlantDiagnosisController;
 use App\Http\Controllers\SellerOrderController;
+use App\Http\Controllers\SellerReviewController;
 use App\Http\Controllers\SmartAlertController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -118,10 +120,25 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
 
         // Smart Alerts (AI-assisted weather/irrigation alerts)
         Route::post('generate-smart-alerts', [SmartAlertController::class, 'generate']);
+
+        // Consultations and reviews
+        Route::post('consultations', [ConsultationController::class, 'store']);
+        Route::post('consultations/{id}/review', [ConsultationController::class, 'review']);
+        Route::post('products/{id}/review', [SellerReviewController::class, 'store']);
+    });
+
+    // ========== Consultation Routes (for the farmer and the engineer of a consultation) ==========
+    Route::group(['middleware' => 'check.any.role:farmer,engineer'], function() {
+        Route::get('consultations', [ConsultationController::class, 'index']);
+        Route::post('consultations/{id}/close', [ConsultationController::class, 'close']);
+        Route::get('consultations/{id}/messages', [ConsultationController::class, 'messages']);
+        Route::post('consultations/{id}/messages', [ConsultationController::class, 'sendMessage']);
     });
 
     // ========== Engineer Routes (Engineer APIs) ==========
     Route::group(['middleware' => 'checkEngineerRole'], function() {
+        Route::post('consultations/{id}/accept', [ConsultationController::class, 'accept']);
+
         // Engineer Product Routes (Engineer Product APIs)
         Route::get('get-engineer-products', [EngineerProductController::class, 'getEngineerProducts']);
         Route::get('get-engineer-product/{id}', [EngineerProductController::class, 'getEngineerProduct']);
@@ -144,6 +161,8 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
     Route::group(['middleware' => 'check.any.role:engineer,dealer'], function() {
         Route::get('get-seller-orders', [SellerOrderController::class, 'index']);
         Route::post('update-seller-order/{id}', [SellerOrderController::class, 'update']);
+
+        Route::get('get-seller-reviews', [SellerReviewController::class, 'index']);
 
         // Smart Alerts (AI-assisted inventory alerts)
         Route::post('generate-inventory-alerts', [SmartAlertController::class, 'generateInventoryAlerts']);

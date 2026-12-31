@@ -8,9 +8,9 @@ import SellerAlerts from '../../components/alerts/SellerAlerts';
 import SellerOrders from '../../components/commerce/SellerOrders';
 import FeedbackPage from '../../components/feedback/FeedbackPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { dealerReviews } from '../../data/demo';
 import useProductListings from '../../hooks/useProductListings';
 import useSellerOrders from '../../hooks/useSellerOrders';
+import useSellerReviews from '../../hooks/useSellerReviews';
 import DealerHome from './DealerHome';
 
 const ORDERS_PATH = '/dealer/orders';
@@ -26,6 +26,7 @@ const NAV_LINKS = [
 function DealerDashboard() {
     const listings = useProductListings(dealerProductApi);
     const orders = useSellerOrders(listings.reload);
+    const feedback = useSellerReviews();
     const links = NAV_LINKS.map((link) => (link.to === ORDERS_PATH ? { ...link, count: orders.newCount } : link));
 
     return (
@@ -45,7 +46,7 @@ function DealerDashboard() {
                         />
                     }
                 />
-                <Route path="feedback" element={<FeedbackPage description="What farmers say about your equipment." reviews={dealerReviews} />} />
+                <Route path="feedback" element={<FeedbackPage description="What farmers say about your equipment." feedback={feedback} />} />
                 <Route path="*" element={<Navigate to="/dealer/home" replace />} />
             </Routes>
         </DashboardLayout>

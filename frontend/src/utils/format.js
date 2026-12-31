@@ -36,6 +36,10 @@ export function formatDate(value) {
     return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+export function formatDateTime(value) {
+    return new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 /** Empty for older rentals, which have no recorded number of days. */
 export function formatDays(days) {
     if (!days) return '';

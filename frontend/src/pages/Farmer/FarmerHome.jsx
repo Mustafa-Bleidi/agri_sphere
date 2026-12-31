@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, ClipboardList, Clock, Package, ShoppingCart, Stethoscope } from 'lucide-react';
+import { Bell, ClipboardList, Clock, MessageSquare, Package, ShoppingCart, Stethoscope } from 'lucide-react';
 import { Button, Columns, EmptyState, PageHeader, Panel, RowList, StatGrid, StatusBadge } from '../../components/ui';
 import { formatPrice } from '../../utils/format';
 import { orderStatus, orderTotal, orderTypeLabel } from '../../utils/orders';
@@ -7,6 +7,7 @@ import { orderStatus, orderTotal, orderTypeLabel } from '../../utils/orders';
 const ACTIONS = [
     { key: 'market', to: '/farmer/marketplace', icon: ShoppingCart, title: 'Browse the marketplace', meta: 'Seeds, supplies and equipment rental' },
     { key: 'doctor', to: '/farmer/diagnosis', icon: Stethoscope, title: 'Diagnose a plant', meta: 'Upload a photo, get advice' },
+    { key: 'consult', to: '/farmer/consultations', icon: MessageSquare, title: 'Ask an engineer', meta: 'Chat about your crops' },
     { key: 'alerts', to: '/farmer/alerts', icon: Bell, title: 'Check smart alerts', meta: 'Weather and irrigation' },
 ];
 

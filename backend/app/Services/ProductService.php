@@ -326,8 +326,7 @@ class ProductService
         $product->short_description = $request->short_description;
         $product->barcode = $request->barcode;
         $product->stock_quantity = $request->stock_quantity;
-        $product->average_rating = $request->average_rating;
-        $product->total_reviews = $request->total_reviews;
+        // average_rating and total_reviews come from farmers' reviews, never from the seller
 
         // Images have their own endpoints, so a form without one must not clear it
         if ( $request->filled('image') ) $product->image = $request->image;

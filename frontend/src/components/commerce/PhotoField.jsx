@@ -6,10 +6,10 @@ import { Button, Notice } from '../ui';
 import styles from './PhotoField.module.css';
 
 /**
- * Optional product photo.
+ * Optional photo, shrunk before it is handed on.
  * value: undefined keeps the current photo, null removes it, a File replaces it.
  */
-function PhotoField({ currentUrl, value, onChange }) {
+function PhotoField({ currentUrl, value, onChange, alt = 'Product' }) {
     const id = useId();
     const [preview, setPreview] = useState('');
     const [error, setError] = useState('');
@@ -43,7 +43,7 @@ function PhotoField({ currentUrl, value, onChange }) {
         <div className={styles.field}>
             <span className={styles.label}>Photo (optional)</span>
             <div className={styles.row}>
-                {url ? <img src={url} alt="Product" className={styles.image} /> : <span className={styles.placeholder}><ImageOff size={24} aria-hidden="true" /></span>}
+                {url ? <img src={url} alt={alt} className={styles.image} /> : <span className={styles.placeholder}><ImageOff size={24} aria-hidden="true" /></span>}
                 <div className={styles.actions}>
                     <input id={id} type="file" accept="image/png,image/jpeg,image/webp" className="visually-hidden" onChange={handleFile} />
                     <label htmlFor={id} className={styles.choose}>

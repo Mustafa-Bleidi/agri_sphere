@@ -61,6 +61,12 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    // The name other users see: the full name if there is one, else the username
+    public function getDisplayNameAttribute(): string
+    {
+        return trim("{$this->first_name} {$this->last_name}") ?: $this->username;
+    }
+
     public function addresses() : HasMany
     {//                                       foreign key  local key
         return $this->hasMany(Address::class, 'user_id', 'user_id');

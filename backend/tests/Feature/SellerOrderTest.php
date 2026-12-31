@@ -27,7 +27,7 @@ class SellerOrderTest extends TestCase
         $this->seed(RoleSeeder::class);
 
         foreach (['farmer', 'dealer', 'engineer'] as $role) {
-            $this->$role = User::factory()->create(['username' => "The {$role}", 'phone_number' => '0988000000']);
+            $this->$role = User::factory()->create(['username' => "The {$role}", 'phone_number' => '0988000000', 'first_name' => null, 'last_name' => null]);
             $this->$role->syncRoles($role);
         }
     }
@@ -253,5 +253,38 @@ class SellerOrderTest extends TestCase
         $this->assertDatabaseHas('purchased_orders', ['purchased_order_id' => $id, 'order_status' => 'shipped', 'grand_total' => 14]);
         $this->assertDatabaseHas('purchased_order_items', ['purchased_product_id' => $declined->product_id, 'status' => 'cancelled']);
         $this->assertSame(10, (int) $declined->fresh()->stock_quantity);
+    }
+
+    public function test_a_farmer_can_rate_what_they_received(): void
+    {
+        $pump = $this->product($this->dealer, 'purchased_product', 50);
+        $tractor = $this->product($this->dealer, 'rental_product', 50);
+        $order = $this->buy($pump);
+        $rental = $this->rent($tractor);
+        $rate = fn (Product $product, int $rating) => $this->postJson("/api/products/{$product->product_id}/review", ['rating' => $rating, 'comment' => 'Works']);
+
+        $rate($pump, 5)->assertStatus(422);
+
+        foreach (['processing', 'shipped', 'delivered'] as $status) $this->move($this->dealer, $order, $status)->assertStatus(200);
+        foreach (['confirmed', 'active', 'completed'] as $status) $this->move($this->dealer, $rental, $status)->assertStatus(200);
+
+        Sanctum::actingAs($this->farmer, ['*']);
+        $rate($pump, 2)->assertStatus(200);
+        $rate($pump, 4)->assertStatus(200); // replaces the first
+        $rate($tractor, 5)->assertStatus(200);
+        $this->assertDatabaseHas('products', ['product_id' => $pump->product_id, 'average_rating' => 4, 'total_reviews' => 1]);
+
+        Sanctum::actingAs($this->dealer, ['*']);
+        $this->getJson('/api/get-seller-reviews')->assertJsonCount(2, 'data')->assertJsonPath('data.0.farmer', 'The farmer');
+
+        // A seller cannot set their own rating
+        $this->putJson("/api/update-dealer-product/{$pump->product_id}", [
+            'category_id' => $pump->category_id, 'product_type' => 'purchased_product', 'name' => 'Pump', 'sku' => $pump->sku,
+            'price' => 1, 'is_active' => true, 'average_rating' => 5, 'total_reviews' => 900,
+        ])->assertStatus(200);
+        $this->assertDatabaseHas('products', ['product_id' => $pump->product_id, 'average_rating' => 4, 'total_reviews' => 1]);
+
+        Sanctum::actingAs($this->engineer, ['*']);
+        $this->getJson('/api/get-seller-reviews')->assertJsonCount(0, 'data');
     }
 }

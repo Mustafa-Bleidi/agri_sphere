@@ -42,7 +42,10 @@ class RouteServiceProvider extends ServiceProvider
     protected function configureRateLimiting(): void
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+            // An open chat alone asks for new messages 12 times a minute
+            return $request->user()
+                ? Limit::perMinute(120)->by('user:'.$request->user()->getAuthIdentifier())
+                : Limit::perMinute(60)->by($request->ip());
         });
     }
 }

@@ -4,6 +4,7 @@
 /public/hot
 /public/storage
 /public/uploads/products
+/public/uploads/consultations
 /storage/*.key
 /vendor
 .env

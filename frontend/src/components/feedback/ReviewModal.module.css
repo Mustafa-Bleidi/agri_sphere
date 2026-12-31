@@ -1,0 +1,18 @@
+.form { display: grid; gap: 1rem; }
+.form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.legend { margin-bottom: 0.25rem; font-size: var(--text-sm); font-weight: 600; }
+.stars { display: flex; flex-wrap: wrap; align-items: center; }
+
+.on, .off {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.on svg { fill: var(--star); color: var(--star); }
+.off svg { color: var(--border-strong); }
+.on:has(input:focus-visible), .off:has(input:focus-visible) { outline: 3px solid var(--accent); }
+.label { margin-inline-start: 0.5rem; color: var(--ink-muted); font-size: var(--text-sm); }
