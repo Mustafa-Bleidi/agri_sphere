@@ -68,6 +68,13 @@ class AccountController extends Controller
                 ], 500);
             }
 
+            if ( $user->suspended_at ) {
+                return response()->json([
+                    'status' => 403,
+                    'message' => 'This account is suspended. Contact support for help.',
+                ], 403);
+            }
+
             $token = $user->createToken('token')->plainTextToken;
 
             return response()-> json([

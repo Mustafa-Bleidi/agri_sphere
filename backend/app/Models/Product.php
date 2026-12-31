@@ -30,6 +30,12 @@ class Product extends Model
 
     protected $appends = ['image_url'];
 
+    // Leaves out the products of suspended sellers
+    public function scopeFromActiveSellers($query)
+    {
+        return $query->whereDoesntHave('relatedProducts.user', fn ($query) => $query->whereNotNull('suspended_at'));
+    }
+
     public function getImageUrlAttribute()
     {
         if ( $this->image == "" ) {

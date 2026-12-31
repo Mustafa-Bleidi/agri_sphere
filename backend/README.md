@@ -50,6 +50,12 @@ Create the key with `php artisan key:generate --show`, or without PHP:
 echo "base64:$(openssl rand -base64 32)"
 ```
 
+To get the first administrator, open a shell in the running service and run the command below. It asks for the password. Then log in on the website as usual.
+
+```bash
+php artisan admin:create you@example.com
+```
+
 Every start runs the migrations and adds the roles, and the categories if there are none. Do not run the full `php artisan db:seed` in production: it creates admin accounts with a publicly known password.
 
 ## Common commands

@@ -8,3 +8,4 @@ export { default as Rating, RatingBars } from './Rating';
 export { Notice, EmptyState, Skeleton } from './Feedback';
 export { PageHeader, Panel, StatGrid, Columns } from './Page';
 export { default as RowList } from './RowList';
+export { default as DataTable, RowTitle } from './DataTable';

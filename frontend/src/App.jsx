@@ -16,12 +16,13 @@ const Equipment = lazy(() => import('./pages/public/Equipment'));
 const Faq = lazy(() => import('./pages/public/Faq'));
 const Farmer = lazy(() => import('./pages/public/Farmer'));
 const NotFound = lazy(() => import('./pages/public/NotFound'));
+const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const DealerDashboard = lazy(() => import('./pages/Dealer/DealerDashboard'));
 const EngineerDashboard = lazy(() => import('./pages/Engineer/EngineerDashboard'));
 const FarmerDashboard = lazy(() => import('./pages/Farmer/FarmerDashboard'));
 
 const page = (element) => <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>{element}</Suspense>;
-const dashboard = (role, element) => <ProtectedRoute role={role}>{page(element)}</ProtectedRoute>;
+const dashboard = (roles, element) => <ProtectedRoute roles={roles}>{page(element)}</ProtectedRoute>;
 
 function App() {
     return (
@@ -40,9 +41,10 @@ function App() {
                                 <Route path="*" element={page(<NotFound />)} />
                             </Route>
 
-                            <Route path="/farmer/*" element={dashboard('farmer', <FarmerDashboard />)} />
-                            <Route path="/engineer/*" element={dashboard('engineer', <EngineerDashboard />)} />
-                            <Route path="/dealer/*" element={dashboard('dealer', <DealerDashboard />)} />
+                            <Route path="/farmer/*" element={dashboard(['farmer'], <FarmerDashboard />)} />
+                            <Route path="/engineer/*" element={dashboard(['engineer'], <EngineerDashboard />)} />
+                            <Route path="/dealer/*" element={dashboard(['dealer'], <DealerDashboard />)} />
+                            <Route path="/admin/*" element={dashboard(['admin', 'superadmin'], <AdminDashboard />)} />
                         </Routes>
                         <AuthDialogs />
                     </BrowserRouter>

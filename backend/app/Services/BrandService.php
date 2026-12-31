@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Http\Requests\brand\StoreBrandRequest;
 use App\Models\Brand;
+use App\Models\Product;
+use Illuminate\Validation\ValidationException;
 
 class BrandService
 {
@@ -48,6 +50,13 @@ class BrandService
         $brand = Brand::find($id);
 
         if ( $brand == null ) return null;
+
+        // Deleting it would also delete its products and their order lines
+        if ( Product::where('brand_id', $id)->exists() ) {
+            throw ValidationException::withMessages([
+                'name' => 'This brand has products, so it cannot be deleted.',
+            ]);
+        }
 
         $brand->delete();
 
