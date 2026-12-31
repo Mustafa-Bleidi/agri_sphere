@@ -22,6 +22,34 @@ This folder contains the Laravel (PHP) API for Agri Sphere. It exposes endpoints
 ## Environment variables
 - Set `APP_URL`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `MAIL_...`, and any third-party API keys in `.env`.
 
+## Deploying to Railway
+1. Create a project and add a **PostgreSQL** database. Do not use SQLite: its file is deleted on every deploy.
+2. Add a service from this GitHub repository. In its settings, set **Root Directory** to `/backend`. Railway then builds the `Dockerfile`.
+3. Add these variables to the service. `Postgres` is the name of the database service.
+
+   | Variable | Value |
+   |---|---|
+   | `APP_KEY` | A new key, see below. Keep it secret and do not change it later. |
+   | `APP_ENV` | `production` |
+   | `APP_DEBUG` | `false` |
+   | `APP_URL` | The public address from step 4 |
+   | `DB_CONNECTION` | `pgsql` |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+   | `LOG_CHANNEL` | `stderr` |
+   | `CORS_ALLOWED_ORIGINS` | `https://mustafa-bleidi.github.io` |
+   | `GEMINI_API_KEY` | Optional, for Plant Doctor |
+
+4. Under **Networking**, generate a public domain.
+5. Put that address, followed by `/api`, in `frontend/.env.production` and push to `main`.
+
+Create the key with `php artisan key:generate --show`, or without PHP:
+
+```bash
+echo "base64:$(openssl rand -base64 32)"
+```
+
+Every start runs the migrations and adds the roles, and the categories if there are none. Do not run the full `php artisan db:seed` in production: it creates admin accounts with a publicly known password.
+
 ## Common commands
 - Run tests: `php artisan test`
 - Run queues: `php artisan queue:work`

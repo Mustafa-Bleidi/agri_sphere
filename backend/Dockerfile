@@ -15,8 +15,12 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && mkdir -p storage/framework/{cache,sessions,testing,views} storage/logs bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
+# Lets one slow request (weather, plant diagnosis) not block all the others.
+ENV PHP_CLI_SERVER_WORKERS=4
+
 EXPOSE 8080
 CMD php artisan migrate --force \
     && php artisan db:seed --class=RoleSeeder --force \
+    && php artisan db:seed --class=CategorySeeder --force \
     && php artisan config:cache \
-    && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+    && php artisan serve --no-reload --host=0.0.0.0 --port=${PORT:-8080}

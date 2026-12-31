@@ -13,6 +13,9 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
+        // Runs on every deploy, so leave a list that already exists alone
+        if ( Category::exists() ) return;
+
         Category::create(['name' => 'Equipment']);
         Category::create(['name' => 'Medicine']);
         Category::create(['name' => 'Fertilizer']);
