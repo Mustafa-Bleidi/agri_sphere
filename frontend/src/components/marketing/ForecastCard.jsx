@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cloud, CloudSun, Droplets, MoonStar, Sprout, Sun, Wind } from 'lucide-react';
+import { Cloud, CloudRain, CloudSun, Droplets, MoonStar, Sun } from 'lucide-react';
 import styles from './ForecastCard.module.css';
 
 const HOURS = [
@@ -12,8 +12,7 @@ const HOURS = [
 
 const ADVICE = [
     { icon: Droplets, title: 'Irrigation', text: 'Best time to water: tomorrow at 9 AM' },
-    { icon: Sprout, title: 'Planting', text: 'Soil and weather are ready for wheat' },
-    { icon: Wind, title: 'Wind', text: 'Calm until evening, safe for spraying' },
+    { icon: CloudRain, title: 'Rain', text: 'No heavy rain in the next 48 hours' },
 ];
 
 /** Illustrates what a farmer sees. The figures are samples and say so. */

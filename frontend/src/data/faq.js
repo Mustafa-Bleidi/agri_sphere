@@ -1,27 +1,19 @@
 const farmerQuestions = [
     {
-        question: "How can I receive accurate weather forecasts for my farm?",
-        answer: "GPS data from your farm's location is combined with real-time weather sources to provide real-time weather forecasts, such as \"Heavy rain expected within 48 hours,\" directly through the app or website.",
-    },
-    {
-        question: "Can I get recommended planting and harvesting dates?",
-        answer: "Yes, the system analyzes crop type, soil characteristics, and climate data to provide intelligent recommendations on the best planting and harvesting dates.",
+        question: "How can I get weather advice for my farm?",
+        answer: "Open Smart alerts in your dashboard, enter your city and choose \"Check the forecast\". You get a warning when heavy rain is expected within 48 hours, or else the best time to irrigate.",
     },
     {
         question: "How do I request a consultation with an agricultural engineer?",
         answer: "Open Consultations in your dashboard and choose \"Ask an engineer\". Your request goes to all engineers, and the first one available answers you in a chat. The engineer can also plan a video call with you.",
     },
     {
-        question: "Will I receive notifications about government subsidies or offers?",
-        answer: "Yes, the platform sends instant notifications about government subsidies, discounts on seeds or fertilizers, and special offers related to your farming activities.",
+        question: "How do I report a pest or disease in my crop?",
+        answer: "Open Consultations, choose \"Ask an engineer\" and then \"Pest or disease\". Describe the problem and add a photo, and an engineer will answer you. For a quick first opinion, upload the photo to the Plant doctor.",
     },
     {
-        question: "How do I report a pest or disease in my crop? ",
-        answer: "You can upload a photo of the pest or damage, and it will be automatically forwarded to an agricultural engineer for analysis and treatment recommendations.",
-    },
-    {
-        question: "Will I receive irrigation reminders?",
-        answer: "Yes, daily irrigation reminders are sent based on soil moisture data and the actual weather conditions at your farm location.",
+        question: "Will I receive irrigation advice?",
+        answer: "Check the forecast in Smart alerts whenever you need it: it shows the best time to irrigate over the next two days, based on the chance of rain and the temperature. Alerts are not sent on their own yet.",
     },
     {
         question: "Can I purchase agricultural inputs (seeds, fertilizers, etc.) through the platform?",
@@ -33,27 +25,23 @@ const farmerQuestions = [
     },
     {
         question: "How do I rate the engineer or supplier?",
-        answer: "After each service (consultation, purchase, rental), you can rate the provider from 1 to 5 stars with an optional comment to help improve service quality.",
+        answer: "Open a delivered order and choose \"Rate\" next to the product, or open a closed consultation and choose \"Rate engineer\". Give 1 to 5 stars and a comment if you like.",
     },
     {
         question: "How do I update my personal information?",
-        answer: "You can manage your data (name, gender, date of birth, phone number, address) through the \"My Profile\" section of the application.",
+        answer: "Open Profile in your dashboard to change your name, email, phone number, farm address and password.",
     },
     {
         question: "How do I book agricultural equipment (such as a tractor or harvester)?",
-        answer: "Select the desired equipment, then choose the date and time. After the owner confirms the booking, you will receive a notification and begin tracking the status.",
+        answer: "Open Equipment rental in the marketplace, choose the equipment and enter the number of days. The owner then confirms or declines your request, and you can follow it under My orders.",
     },
     {
         question: "How do I track the status of my order (purchase or rental)?",
-        answer: "The order status is displayed through clear stages: \"Processing,\" \"On the Way,\" \"Delivered.\"",
+        answer: "Open My orders. A purchase goes from pending to processing, shipped and delivered. A rental goes from quote to confirmed, active and completed.",
     },
     {
         question: "What payment methods are available?",
-        answer: "You can pay in cash upon delivery or electronically via local wallets or Scripe, depending on service availability in your area.",
-    },
-    {
-        question: "How do I send a text report to the agricultural engineer?",
-        answer: "Through the consultation page, you can write a text report describing the problem you are facing, and the engineer will receive it immediately with an alert.",
+        answer: "You pay in cash when you receive your order or pick up the equipment. Online payment is not available yet.",
     },
 ];
 
@@ -63,12 +51,12 @@ const engineerQuestions = [
         answer: "New requests appear on your dashboard, with a count in the menu. Accept one to start a chat with the farmer.",
     },
     {
-        question: "When will I receive important alerts?",
-        answer: "You will receive instant alerts when:",
+        question: "How do I know when something needs my attention?",
+        answer: "The menu of your dashboard shows a count for:",
         answers: [
-            'A farmer reports a pest or disease.',
-            'A farmer requests to purchase agricultural supplies from you.',
-            'There is a new consultation pending.',
+            'New orders for your products.',
+            'New consultation requests and pest reports.',
+            'Unread messages in your consultations.',
         ],
     },
     {
@@ -77,38 +65,30 @@ const engineerQuestions = [
     },
     {
         question: "How do I list agricultural inputs for sale?",
-        answer: "You can enter product details (name, price, available quantity) from the dashboard, and they will be displayed to eligible farmers.",
+        answer: "Open My store and choose \"Add product\". Enter the name, category, price and stock, and add a photo. Farmers see it in the marketplace right away.",
     },
     {
         question: "How does the platform help me manage inventory?",
-        answer: "Inventory is linked to weather forecasts to provide smart recommendations, such as: \"Avoid selling pesticides 3 days before heavy rain.\"",
+        answer: "Every order takes its quantity from your stock, and a cancelled order puts it back. Smart alerts tell you which products are running low or out of stock.",
     },
     {
         question: "How do I benefit from reviews?",
-        answer: "Reviews help you understand farmer satisfaction levels and are used to improve the quality of materials and consultations provided. You can view farmer ratings and feedback to improve the quality of your services.",
+        answer: "Farmers can rate your products and consultations. You see every rating and comment under Feedback, and the average rating of a product is shown in the marketplace.",
     },
 ];
 
 const dealerQuestions = [
     {
         question: "How do I list my equipment for rent?",
-        answer: "Add equipment details (type, daily rate, status: ready/under maintenance/reserved) from the control panel, and it will be instantly displayed to farmers.",
-    },
-    {
-        question: "Do I receive automatic maintenance alerts?",
-        answer: "Yes, automatic maintenance notifications are sent based on operating hours and weather conditions (e.g., \"Change tractor oil after 100 hours\").",
+        answer: "Open Products, choose \"Add product\" and set the listing type to \"For rent\". Enter the rates and the status, and farmers can request it.",
     },
     {
         question: "How do I update the equipment status?",
-        answer: "You can manually update the status (e.g., \"Repaired\") or leave it to update automatically based on performance data.",
+        answer: "Edit the equipment and choose a status, such as maintenance or cleaning. It changes to rented by itself when you confirm a rental, and back to available when the equipment is returned.",
     },
     {
         question: "Can I receive ratings from farmers?",
-        answer: "Yes, after each rental, farmers can rate you with a star and a comment, which enhances your credibility and service quality.",
-    },
-    {
-        question: "Do I receive equipment safety alerts?",
-        answer: "Yes, safety alerts are sent advising against operating the equipment in hazardous conditions (e.g., frost, high winds, heavy rain).",
+        answer: "Yes. Farmers can rate your products after delivery and your equipment after they return it. You find the ratings under Feedback.",
     },
 ];
 
@@ -121,12 +101,7 @@ const generalQuestions = [
             'Choose a long password that you do not use anywhere else.',
         ],
     },
-    {
-        question: "How was the user experience designed?",
-        answer: "The Figma tool was used to design a simple and seamless user interface, compatible with 1440 x 1024 screen resolution, and supporting smooth navigation between services.",
-    },
 ];
-
 
 /** Question groups, in display order. `id` doubles as the topic filter value. */
 export const faqTopics = [
@@ -145,15 +120,11 @@ export const homeQuestions = [
         answer: 'Create an account as a farmer, engineer or equipment dealer. Once you log in, your dashboard opens with the tools for your role.',
     },
     find('How do I request a consultation with an agricultural engineer?'),
-    find('Can I get recommended planting and harvesting dates?'),
-    find('Will I receive irrigation reminders?'),
-    find('Will I receive notifications about government subsidies or offers?'),
+    find('Will I receive irrigation advice?'),
+    find('How do I book agricultural equipment (such as a tractor or harvester)?'),
+    find('What payment methods are available?'),
     {
         question: 'Can I use AgriSphere on my mobile device?',
         answer: 'Yes. AgriSphere works in the browser on phones, tablets and computers.',
-    },
-    {
-        question: 'What types of crops does AgriSphere support?',
-        answer: 'Cereals such as wheat, rice and corn, vegetables such as tomato and potato, and fiber crops such as cotton, among more than 50 varieties.',
     },
 ];

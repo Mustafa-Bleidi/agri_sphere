@@ -15,7 +15,7 @@ function Farmer() {
             <SplitHero
                 role="farmer"
                 title="Make smarter farming decisions"
-                description="Real-time weather insights, optimal planting schedules, expert consultations and everything else you need to maximize your harvest, all in one platform."
+                description="Weather and irrigation advice, a plant doctor, expert consultations and a marketplace, all in one platform."
                 media={<ForecastCard />}
             />
 

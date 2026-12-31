@@ -1,43 +1,43 @@
 import {
-    Bell, Bug, ChartColumn, CirclePlay, CloudRain, CloudSun, CreditCard, Droplets, Gift,
-    MessagesSquare, Radio, ShoppingCart, Sprout, Star, Store, Tractor, UserCog,
+    Bell, Bug, ChartColumn, ClipboardList, CloudRain, CreditCard, Droplets, MessagesSquare, Radio,
+    ShoppingCart, Star, Stethoscope, Store, Tractor, UserCog,
 } from 'lucide-react';
 
 export const homeSteps = [
-    { title: 'Create your profile', description: 'Register as a farmer, engineer or equipment dealer and tell us about your operations and services.' },
-    { title: 'Connect and collaborate', description: 'Farmers request consultations, engineers manage appointments and dealers see what equipment is needed.' },
-    { title: 'Receive smart alerts', description: 'Get notified about weather, irrigation schedules, equipment requests and inventory levels.' },
-    { title: 'Track and improve', description: 'Follow your progress and make data-driven decisions to improve yields and manage resources.' },
+    { title: 'Create your account', description: 'Register as a farmer, engineer or equipment dealer.' },
+    { title: 'Connect and trade', description: 'Farmers ask engineers, buy supplies and rent equipment. Engineers and dealers handle their orders.' },
+    { title: 'Check smart alerts', description: 'See when to irrigate, when heavy rain is coming and which products run low.' },
+    { title: 'Rate and improve', description: 'Farmers rate products and consultations, so good service gets noticed.' },
 ];
 
 export const homeBenefits = [
-    { icon: CloudSun, title: 'Real-time weather insights', description: 'Accurate forecasts, precipitation alerts and temperature tracking specific to your location.' },
-    { icon: Droplets, title: 'Smart resource management', description: 'Optimize water, fertilizer and equipment scheduling with AI-powered recommendations for your crops.' },
-    { icon: MessagesSquare, title: 'Expert consultation network', description: 'Certified agricultural engineers for pest management, crop health and farming best practices.' },
-    { icon: Tractor, title: 'Equipment marketplace', description: 'Find tractors, harvesters and tools from a network of dealers exactly when you need them.' },
-    { icon: ChartColumn, title: 'Crop yield analytics', description: "Track your farm's performance over time, compare seasons and monitor growth patterns." },
-    { icon: Store, title: 'Agricultural materials market', description: 'Discover trusted products at competitive prices, or list your own and reach real buyers.' },
+    { icon: CloudRain, title: 'Weather and irrigation advice', description: 'A warning before heavy rain and the best time to irrigate in your city.' },
+    { icon: Stethoscope, title: 'Plant doctor', description: 'Upload a photo of a sick plant and get an AI diagnosis with a next step.' },
+    { icon: MessagesSquare, title: 'Talk to an engineer', description: 'Ask agricultural engineers about pests, crops and equipment, by chat or video call.' },
+    { icon: Tractor, title: 'Equipment rental', description: 'Find tractors, harvesters and tools from dealers, and rent them by the day.' },
+    { icon: Store, title: 'Supplies marketplace', description: 'Buy seeds, fertilizers and tools from engineers and dealers, or list your own.' },
+    { icon: ChartColumn, title: 'Clear order tracking', description: 'Follow every purchase and rental from request to delivery.' },
 ];
 
 export const crops = [
-    { name: 'Rice', type: 'Cereal', growth: '120–150 days', water: 'High', features: 'Disease tracking, yield prediction, irrigation alerts' },
-    { name: 'Wheat', type: 'Cereal', growth: '90–120 days', water: 'Medium', features: 'Growth monitoring, pest detection, market analysis' },
-    { name: 'Corn', type: 'Cereal', growth: '60–100 days', water: 'Medium to high', features: 'Disease tracking, yield prediction, irrigation alerts' },
-    { name: 'Tomato', type: 'Vegetable', growth: '60–85 days', water: 'Medium', features: 'Disease prevention, nutrient tracking, quality checks' },
-    { name: 'Potato', type: 'Vegetable', growth: '70–120 days', water: 'Medium', features: 'Blight detection, storage tips, harvest planning' },
-    { name: 'Cotton', type: 'Fiber', growth: '150–180 days', water: 'High', features: 'Pest management, quality grading, price tracking' },
+    { name: 'Rice', type: 'Cereal', growth: '120–150 days', water: 'High' },
+    { name: 'Wheat', type: 'Cereal', growth: '90–120 days', water: 'Medium' },
+    { name: 'Corn', type: 'Cereal', growth: '60–100 days', water: 'Medium to high' },
+    { name: 'Tomato', type: 'Vegetable', growth: '60–85 days', water: 'Medium' },
+    { name: 'Potato', type: 'Vegetable', growth: '70–120 days', water: 'Medium' },
+    { name: 'Cotton', type: 'Fiber', growth: '150–180 days', water: 'High' },
 ];
 
 export const farmerFeatures = [
-    { icon: CloudSun, title: 'Real-time weather', description: 'Hyperlocal forecasts for your exact farm location, updated hour by hour.' },
-    { icon: Sprout, title: 'Smart planting schedule', description: 'Recommended planting and harvesting dates based on soil and weather data.' },
-    { icon: Gift, title: 'Government support', description: 'Instant notifications about subsidies, grants and agricultural support programs.' },
-    { icon: MessagesSquare, title: 'Expert consultations', description: 'Reach certified agricultural engineers through audio or text, on demand.' },
-    { icon: Bug, title: 'Pest reporting', description: 'Report pests with photos and text to get identification and treatment advice.' },
-    { icon: ShoppingCart, title: 'Equipment ordering', description: 'Browse and order agricultural equipment directly through the platform.' },
-    { icon: CirclePlay, title: 'Educational videos', description: 'Short, easy-to-follow videos you can watch at your own pace.' },
-    { icon: Droplets, title: 'Irrigation reminders', description: 'Daily watering alerts based on soil moisture and weather predictions.' },
-    { icon: UserCog, title: 'Account management', description: 'Edit your profile data securely and keep a full log of changes.' },
+    { icon: CloudRain, title: 'Weather alerts', description: 'Know when heavy rain is expected in your city within the next two days.' },
+    { icon: Droplets, title: 'Irrigation advice', description: 'See the best time to irrigate, based on rain and temperature.' },
+    { icon: Stethoscope, title: 'Plant doctor', description: 'Photograph a sick plant and get an AI diagnosis with a recommended next step.' },
+    { icon: MessagesSquare, title: 'Expert consultations', description: 'Ask an agricultural engineer and talk by chat or video call.' },
+    { icon: Bug, title: 'Pest reporting', description: 'Report pests with a photo and get treatment advice from an engineer.' },
+    { icon: ShoppingCart, title: 'Marketplace', description: 'Order seeds, fertilizers and tools directly from the sellers.' },
+    { icon: Tractor, title: 'Equipment rental', description: 'Rent tractors and other machines by the day.' },
+    { icon: Star, title: 'Ratings you can trust', description: 'Only farmers who received a product can rate it.' },
+    { icon: UserCog, title: 'Your profile', description: 'Keep your contact details and farm address up to date in one place.' },
 ];
 
 export const farmerResults = [
@@ -48,42 +48,42 @@ export const farmerResults = [
 ];
 
 export const farmerSteps = [
-    { title: 'Create your farm profile', description: "Set up your account with your farm's location, size and crop types." },
-    { title: 'Receive expert recommendations', description: 'Get advice based on weather data, planting schedules and irrigation needs.' },
-    { title: 'Connect with engineers and suppliers', description: 'Consult agricultural engineers and buy supplies directly through the platform.' },
-    { title: 'Manage and track operations', description: 'Keep an eye on your orders, farm data and overall progress.' },
+    { title: 'Create your account', description: 'Sign up as a farmer and add your farm address.' },
+    { title: 'Check your alerts', description: 'Get irrigation and weather advice for your city.' },
+    { title: 'Ask and order', description: 'Consult agricultural engineers, buy supplies and rent equipment.' },
+    { title: 'Follow your orders', description: 'See the status of every purchase and rental, and rate what you received.' },
 ];
 
 export const engineerFeatures = [
-    { icon: MessagesSquare, title: 'Consultation dashboard', description: 'Prioritize requests and track farmer consultations in real time, sorted by category.' },
-    { icon: Star, title: 'Performance feedback', description: 'A two-way rating system to improve service quality and follow farmer engagement.' },
-    { icon: CloudSun, title: 'Weather integration', description: 'Recommendations tied to local forecasts for input timing and storage planning.' },
-    { icon: Store, title: 'Sell your agricultural materials', description: 'Showcase seeds, fertilizers, pesticides and soil amendments with precision and proof.' },
+    { icon: MessagesSquare, title: 'Consultations', description: 'See new questions and pest reports from farmers, and answer by chat or video call.' },
+    { icon: Star, title: 'Performance feedback', description: 'Farmers rate your consultations and products, and you see every comment.' },
+    { icon: Bell, title: 'Stock alerts', description: 'Find out which of your products are running low or out of stock.' },
+    { icon: Store, title: 'Sell your agricultural materials', description: 'List seeds, fertilizers and pesticides, and handle the orders in one place.' },
 ];
 
 export const engineerSteps = [
-    { title: 'Create your professional profile', description: 'Detail your qualifications, areas of expertise and professional experience.' },
-    { title: 'Complete verification', description: 'Submit your documents so farmers can trust the quality of our expert network.' },
-    { title: 'Connect with farmers', description: 'Receive consultation requests, review farm data and provide expert advice.' },
-    { title: 'Manage consultations and payments', description: 'Track your consultations and schedule, and receive payments securely.' },
+    { title: 'Create your account', description: 'Sign up as an agricultural engineer.' },
+    { title: 'Accept requests', description: 'Choose the questions and pest reports you want to answer.' },
+    { title: 'Advise farmers', description: 'Talk by chat, and plan a video call when you need to see more.' },
+    { title: 'Sell your products', description: 'List your supplies and follow each order until it is delivered.' },
 ];
 
 export const dealerFeatures = [
     [
-        { icon: Tractor, title: 'Equipment rental showcase', description: "Reach a wider network of farmers and maximize your fleet's utilization." },
-        { icon: Radio, title: 'Real-time status', description: 'Update equipment status to keep farmers informed and manage logistics.' },
-        { icon: CloudRain, title: 'Weather alerts', description: 'Hear about hazardous conditions early. Protect your equipment and your team.' },
+        { icon: Tractor, title: 'Equipment rental', description: 'Offer your machines to farmers with hourly, daily, weekly and monthly rates.' },
+        { icon: Radio, title: 'Live status', description: 'Confirmed equipment is marked as rented until it is returned, so it is never booked twice.' },
+        { icon: ClipboardList, title: 'Order management', description: 'Accept, ship and deliver orders, or decline them, in a few taps.' },
     ],
     [
-        { icon: Star, title: 'Farmer evaluation system', description: 'Ratings and feedback that build your reputation and improve your service.' },
-        { icon: CreditCard, title: 'Electronic payments', description: 'Cash and digital payment options, so you get paid faster with less overhead.' },
-        { icon: Bell, title: 'Maintenance alerts', description: 'Know when a machine needs attention before you rent it out again.' },
+        { icon: Star, title: 'Farmer ratings', description: 'Ratings and comments that build your reputation and improve your service.' },
+        { icon: CreditCard, title: 'Cash on delivery', description: 'Farmers pay when they receive the goods or pick up the equipment.' },
+        { icon: Bell, title: 'Stock alerts', description: 'See which products are running low before you miss a sale.' },
     ],
 ];
 
 export const dealerSteps = [
-    { title: 'Register and list your equipment', description: 'Add your equipment with its specs, daily rate and initial status.' },
-    { title: 'Set maintenance and weather rules', description: 'Configure automatic alerts based on usage and environmental conditions.' },
-    { title: 'Collect farmer feedback', description: 'Receive ratings from renters after each rental to improve your service.' },
-    { title: 'Receive safety advisories', description: 'Get real-time warnings to prevent damage or accidents.' },
+    { title: 'Register and list your equipment', description: 'Add your machines and products with rates, stock and photos.' },
+    { title: 'Confirm requests', description: 'Farmers send an order or rental request, and you accept or decline it.' },
+    { title: 'Hand over and get paid', description: 'Farmers pay in cash when they receive the goods.' },
+    { title: 'Collect ratings', description: 'Farmers rate you after delivery or return.' },
 ];
