@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { CalendarClock, CalendarX, CircleCheck, Video } from 'lucide-react';
 
-import { cancelCall, completeCall, rescheduleCall } from '../../api/calls';
+import { cancelCall, completeCall, getCalls, rescheduleCall } from '../../api/calls';
 import CallTimeModal from '../../components/consultations/CallTimeModal';
 import { Button, Columns, ConfirmDialog, EmptyState, Notice, PageHeader, Panel, RowList, Skeleton, StatGrid } from '../../components/ui';
-import useVideoCalls from '../../hooks/useVideoCalls';
+import useList from '../../hooks/useList';
 import { getErrorMessage } from '../../utils/errors';
 import { formatDateTime } from '../../utils/format';
 import styles from './EngineerCalls.module.css';
 
 function EngineerCalls() {
-    const { calls, loading, error, reload } = useVideoCalls();
+    const { items: calls, loading, error, reload } = useList(getCalls, { errorText: 'Could not load your calls. Please try again.' });
     const [notice, setNotice] = useState(null);
     const [rescheduling, setRescheduling] = useState(null);
     const [cancelling, setCancelling] = useState(null);
