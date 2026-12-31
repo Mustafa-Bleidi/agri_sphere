@@ -1,9 +1,10 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router';
-import { ClipboardList, House, Package, Star } from 'lucide-react';
+import { Bell, ClipboardList, House, Package, Star } from 'lucide-react';
 
 import { dealerProductApi } from '../../api/products';
 import ListingsManager from '../../components/commerce/ListingsManager';
+import SellerAlerts from '../../components/alerts/SellerAlerts';
 import SellerOrders from '../../components/commerce/SellerOrders';
 import FeedbackPage from '../../components/feedback/FeedbackPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
@@ -18,6 +19,7 @@ const NAV_LINKS = [
     { to: '/dealer/home', label: 'Home', icon: House },
     { to: ORDERS_PATH, label: 'Orders', icon: ClipboardList },
     { to: '/dealer/products', label: 'Products', icon: Package },
+    { to: '/dealer/alerts', label: 'Smart alerts', short: 'Alerts', icon: Bell },
     { to: '/dealer/feedback', label: 'Feedback', icon: Star },
 ];
 
@@ -30,6 +32,7 @@ function DealerDashboard() {
         <DashboardLayout role="Dealer" links={links}>
             <Routes>
                 <Route path="home" element={<DealerHome listings={listings} newOrders={orders.newCount} />} />
+                <Route path="alerts" element={<SellerAlerts />} />
                 <Route path="orders" element={<SellerOrders seller={orders} />} />
                 <Route
                     path="products"

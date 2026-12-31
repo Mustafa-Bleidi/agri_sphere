@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
-import { ClipboardList, House, MessageSquare, Star, Store, Video } from 'lucide-react';
+import { Bell, ClipboardList, House, MessageSquare, Star, Store, Video } from 'lucide-react';
 
 import { engineerProductApi } from '../../api/products';
 import ChatModal from '../../components/chat/ChatModal';
 import ListingsManager from '../../components/commerce/ListingsManager';
+import SellerAlerts from '../../components/alerts/SellerAlerts';
 import SellerOrders from '../../components/commerce/SellerOrders';
 import FeedbackPage from '../../components/feedback/FeedbackPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
@@ -23,6 +24,7 @@ const NAV_LINKS = [
     { to: '/engineer/consultations', label: 'Consultations', short: 'Consults', icon: MessageSquare },
     { to: '/engineer/marketplace', label: 'My store', short: 'Store', icon: Store },
     { to: '/engineer/video-call', label: 'Video calls', short: 'Calls', icon: Video },
+    { to: '/engineer/alerts', label: 'Smart alerts', short: 'Alerts', icon: Bell },
     { to: '/engineer/feedback', label: 'Feedback', icon: Star },
 ];
 
@@ -82,6 +84,7 @@ function EngineerDashboard() {
                         <EngineerHome consultations={consultations} upcomingCalls={upcomingCalls} reviews={demo.engineerReviews} listings={listings} newOrders={orders.newCount} />
                     }
                 />
+                <Route path="alerts" element={<SellerAlerts />} />
                 <Route path="orders" element={<SellerOrders seller={orders} />} />
                 <Route
                     path="consultations"

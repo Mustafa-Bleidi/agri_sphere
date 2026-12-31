@@ -117,10 +117,7 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::get('get-orders', [AccountController::class, 'getOrders']);
 
         // Smart Alerts (AI-assisted weather/irrigation alerts)
-        Route::get('get-smart-alerts', [SmartAlertController::class, 'index']);
         Route::post('generate-smart-alerts', [SmartAlertController::class, 'generate']);
-        Route::post('mark-alert-read/{id}', [SmartAlertController::class, 'markRead']);
-        Route::post('mark-all-alerts-read', [SmartAlertController::class, 'markAllRead']);
     });
 
     // ========== Engineer Routes (Engineer APIs) ==========
@@ -143,10 +140,13 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::delete('delete-dealer-product/{id}', [DealerProductController::class, 'deleteDealerProduct']);
     });
 
-    // ========== Seller Order Routes (orders placed for the seller's own products) ==========
+    // ========== Seller Routes (orders and alerts for the seller's own products) ==========
     Route::group(['middleware' => 'check.any.role:engineer,dealer'], function() {
         Route::get('get-seller-orders', [SellerOrderController::class, 'index']);
         Route::post('update-seller-order/{id}', [SellerOrderController::class, 'update']);
+
+        // Smart Alerts (AI-assisted inventory alerts)
+        Route::post('generate-inventory-alerts', [SmartAlertController::class, 'generateInventoryAlerts']);
     });
 
     // ========== Product Image Routes (Image APIs) ==========
@@ -167,5 +167,11 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
 
         // AI Routes (Plant disease/pest diagnosis via Gemini)
         Route::post('diagnose-plant-image', [PlantDiagnosisController::class, 'diagnose']);
+
+        // Smart Alerts (shared: viewing/managing alerts is role-agnostic,
+        // only how they're generated differs per role)
+        Route::get('get-smart-alerts', [SmartAlertController::class, 'index']);
+        Route::post('mark-alert-read/{id}', [SmartAlertController::class, 'markRead']);
+        Route::post('mark-all-alerts-read', [SmartAlertController::class, 'markAllRead']);
     });
 });
