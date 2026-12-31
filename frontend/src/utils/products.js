@@ -68,7 +68,7 @@ export function toPayload(form) {
         ...base,
         price: Number(form.price),
         compare_price: form.compare_price ? Number(form.compare_price) : null,
-        stock_quantity: form.stock_quantity || 0,
+        stock_quantity: form.stock_quantity === '' ? null : Number(form.stock_quantity),
         is_active: true,
     };
 }

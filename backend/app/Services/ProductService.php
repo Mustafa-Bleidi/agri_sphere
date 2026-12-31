@@ -242,7 +242,11 @@ class ProductService
             ]);
         }
 
+        $images = $product->productImages()->pluck('image');
+
         $product->delete();
+
+        $images->each(fn ($image) => ProductImageService::deleteFiles($image));
 
         return $product;
     }
@@ -324,7 +328,9 @@ class ProductService
         $product->stock_quantity = $request->stock_quantity;
         $product->average_rating = $request->average_rating;
         $product->total_reviews = $request->total_reviews;
-        $product->image = $request->image;
+
+        // Images have their own endpoints, so a form without one must not clear it
+        if ( $request->filled('image') ) $product->image = $request->image;
 
         return $product;
     }

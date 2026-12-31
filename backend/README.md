@@ -32,15 +32,16 @@ This folder contains the Laravel (PHP) API for Agri Sphere. It exposes endpoints
    | `APP_KEY` | A new key, see below. Keep it secret and do not change it later. |
    | `APP_ENV` | `production` |
    | `APP_DEBUG` | `false` |
-   | `APP_URL` | The public address from step 4 |
+   | `APP_URL` | The public address from step 5 |
    | `DB_CONNECTION` | `pgsql` |
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
    | `LOG_CHANNEL` | `stderr` |
    | `CORS_ALLOWED_ORIGINS` | `https://mustafa-bleidi.github.io` |
    | `GEMINI_API_KEY` | Optional, for Plant Doctor |
 
-4. Under **Networking**, generate a public domain.
-5. Put that address, followed by `/api`, in `frontend/.env.production` and push to `main`.
+4. Add a **Volume** to the service, mounted at `/app/public/uploads`. Without it, product photos are deleted on every deploy.
+5. Under **Networking**, generate a public domain.
+6. Put that address, followed by `/api`, in `frontend/.env.production` and push to `main`.
 
 Create the key with `php artisan key:generate --show`, or without PHP:
 

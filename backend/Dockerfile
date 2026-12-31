@@ -8,6 +8,9 @@ RUN apt-get update && apt-get install -y \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# PHP only accepts 2 MB by default, less than most phone photos.
+RUN printf 'upload_max_filesize=10M\npost_max_size=12M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 WORKDIR /app
 COPY . .
 
