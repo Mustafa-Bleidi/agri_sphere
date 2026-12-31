@@ -34,3 +34,7 @@
 .composer input::placeholder { color: var(--ink-muted); opacity: 1; }
 .composer .send { background: var(--brand); color: var(--on-brand); }
 .composer .send:hover { background: var(--brand-hover); }
+
+.messages p { overflow-wrap: anywhere; white-space: pre-line; }
+.messages img { max-height: 220px; margin-block: 0.5rem; border-radius: var(--radius-sm); }
+.closed { color: var(--ink-muted); text-align: center; }

@@ -11,10 +11,10 @@ use App\Models\ProductImage;
 use App\Models\PurchasedProduct;
 use App\Models\RentalProduct;
 use App\Models\TempImage;
+use App\Services\ProductImageService;
 use App\Services\ProductService;
 use App\Services\ResponseService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -187,7 +187,8 @@ class ProductController extends Controller
         
         // Validate the request
         $validator = Validator::make($request->all(), [
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
+            'replace' => 'nullable|boolean',
         ]);
 
         if ( $validator->fails() ) return ResponseService::faliedValidationResponse($validator);
@@ -197,27 +198,7 @@ class ProductController extends Controller
 
         if ( $product == null ) return ResponseService::itemNotFoundResponse($this->itemName, $request->product_id);
 
-        $image = $request->file('image');
-        $imageName = $product->product_id.'-'.time().'.'.$image->extension(); // 17-23224242.jpg
-
-        // Large Thumbnail
-        
-        $manager = new ImageManager(Driver::class);
-        $img = $manager->read($image->getPathName());
-        $img->scaleDown(1200);
-        $img->save(public_path('uploads/products/large/'.$imageName));
-
-        // Small Thumbnail
-        $manager = new ImageManager(Driver::class);
-        $img = $manager->read($image->getPathName());
-        $img->coverDown(400, 460);
-        $img->save(public_path('uploads/products/small/'.$imageName));
-
-        // Insert a record in product_images table
-        $productImage = new ProductImage();
-        $productImage->image = $imageName;
-        $productImage->product_id = $product->product_id;
-        $productImage->save();
+        $productImage = ProductImageService::store($product, $request->file('image'), $request->boolean('replace'));
 
         return response()->json([
             'status' => 200,
@@ -252,10 +233,7 @@ class ProductController extends Controller
             ], 404);
         }
 
-        File::delete( public_path('uploads/products/large/').$productImage->image );
-        File::delete( public_path('uploads/products/small/').$productImage->image );
-
-        $productImage->delete();
+        ProductImageService::delete($productImage);
 
         return response()->json([
             'status' => 200,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ImageOff } from 'lucide-react';
+import { ImageOff, Star } from 'lucide-react';
 import styles from './ProductCard.module.css';
 
 function ProductImage({ product }) {
@@ -22,6 +22,9 @@ function ProductCard({ product, category, price, priceUnit, status, action }) {
             <div className={styles.body}>
                 <p className={styles.category}>{category ?? 'Uncategorized'}</p>
                 <h2 className={styles.name}>{product.name}</h2>
+                {product.total_reviews > 0 && (
+                    <p className={styles.rating}><Star size={16} aria-hidden="true" /> {Number(product.average_rating).toFixed(1)} <span>({product.total_reviews} {Number(product.total_reviews) === 1 ? 'review' : 'reviews'})</span></p>
+                )}
                 {product.short_description && <p className={styles.description}>{product.short_description}</p>}
                 <div className={styles.footer}>
                     <p className={styles.priceRow}>

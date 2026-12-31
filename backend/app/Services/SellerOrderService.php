@@ -183,7 +183,7 @@ class SellerOrderService
             'order_type' => $order->order_type,
             'created_at' => $order->created_at,
             'customer' => [
-                'name' => trim("{$user->first_name} {$user->last_name}") ?: $user->username,
+                'name' => $user->display_name,
                 'phone_number' => $user->phone_number,
                 'email' => $user->email,
             ],

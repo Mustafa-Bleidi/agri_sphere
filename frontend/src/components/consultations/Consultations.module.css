@@ -1,0 +1,44 @@
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1.25rem;
+}
+
+.card { display: flex; flex-direction: column; height: 100%; }
+
+.card h2 {
+    margin-top: 0.75rem;
+    font: 600 var(--text-lg) / 1.35 var(--font-body);
+    overflow-wrap: anywhere;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.person { margin-bottom: 0.625rem; color: var(--ink-muted); font-size: var(--text-sm); }
+
+/* The whole text is in the chat. New requests have no chat yet, so show it all. */
+.content { overflow-wrap: anywhere; white-space: pre-line; }
+.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+.photo { display: block; width: fit-content; margin-top: 0.75rem; }
+.photo img { max-height: 140px; border-radius: var(--radius-sm); }
+
+.rating { margin-top: 0.75rem; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: auto;
+    padding-top: 1.125rem;
+}
+
+.actions > * { flex: 1 1 auto; }
+
+.form { display: grid; gap: 1rem; }

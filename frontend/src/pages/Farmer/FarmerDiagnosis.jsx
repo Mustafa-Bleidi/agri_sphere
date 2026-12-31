@@ -5,6 +5,7 @@ import { diagnosePlantImage } from '../../api/diagnosis';
 import { Badge, Button, Columns, EmptyState, Notice, PageHeader, Panel, Skeleton } from '../../components/ui';
 import { getErrorMessage } from '../../utils/errors';
 import { humanize } from '../../utils/format';
+import { shrinkPhoto } from '../../utils/images';
 import styles from './FarmerDiagnosis.module.css';
 
 const SEVERITY_TONES = { none: 'success', low: 'success', medium: 'warning', high: 'danger', critical: 'danger' };
@@ -44,13 +45,20 @@ function FarmerDiagnosis() {
     // Release the preview when it is replaced or the page is left.
     useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
 
-    const handleFileChange = (event) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
+    const handleFileChange = async (event) => {
+        const chosen = event.target.files?.[0];
+        if (!chosen) return;
 
-        setPhoto({ file, url: URL.createObjectURL(file) });
         setResult(null);
-        setError('');
+
+        try {
+            const file = await shrinkPhoto(chosen);
+            setPhoto({ file, url: URL.createObjectURL(file) });
+            setError('');
+        } catch (err) {
+            setPhoto(null);
+            setError(err.message);
+        }
     };
 
     const handleAnalyze = async () => {

@@ -18,15 +18,15 @@ class Conversation extends Model
 
     public function messages() 
     {
-        return $this->hasMany(Message::class);
+        return $this->hasMany(Message::class, 'conversation_id', 'conversation_id');
     }
 
     public function getReceiver() 
     {
         if ( $this->sender_id == auth()->id() ) {
-            return User::firstWhere('id', $this->receiver_id);
+            return User::firstWhere('user_id', $this->receiver_id);
         } else {
-            return User::firstWhere('id', $this->sender_id);
+            return User::firstWhere('user_id', $this->sender_id);
         }
     }
 }

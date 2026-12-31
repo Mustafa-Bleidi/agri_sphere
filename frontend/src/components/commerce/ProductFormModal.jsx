@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { humanize } from '../../utils/format';
 import { FUEL_TYPES, RENT_STATUSES, TRANSMISSIONS, toFormValues, toPayload } from '../../utils/products';
 import { Button, Field, FieldGrid, Modal, ModalActions, Notice } from '../ui';
+import PhotoField from './PhotoField';
 import styles from './Checkout.module.css';
 
 const toOptions = (values) => values.map((value) => <option key={value} value={value}>{humanize(value)}</option>);
 
 /**
  * Create or edit a listing. `allowRental` adds the sale/rent choice.
- * `onSave(payload)` resolves to an error message, or '' on success.
+ * `onSave(payload, photo)` resolves to an error message, or '' on success.
  */
 function ProductFormModal({ product, categories, brands, allowRental = false, onSave, onClose }) {
     const [form, setForm] = useState(() => toFormValues(product));
+    const [photo, setPhoto] = useState(undefined);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
 
@@ -26,7 +28,7 @@ function ProductFormModal({ product, categories, brands, allowRental = false, on
         setSaving(true);
         setError('');
 
-        const message = await onSave(toPayload(form));
+        const message = await onSave(toPayload(form), photo);
 
         if (message) {
             setError(message);
@@ -87,10 +89,12 @@ function ProductFormModal({ product, categories, brands, allowRental = false, on
                         <>
                             <Field label="Price (SYP)" required {...money} {...bind('price')} />
                             <Field label="Compare-at price (optional)" {...money} {...bind('compare_price')} />
-                            <Field label="Stock quantity" type="number" min="0" step="1" inputMode="numeric" {...bind('stock_quantity')} />
+                            <Field label="Stock quantity" hint="Leave empty if you do not track stock" type="number" min="0" step="1" inputMode="numeric" {...bind('stock_quantity')} />
                         </>
                     )}
                 </FieldGrid>
+
+                <PhotoField currentUrl={product?.image_url} value={photo} onChange={setPhoto} />
 
                 <Field label="Short description (optional)" {...bind('short_description')} />
                 <Field label="Description (optional)" as="textarea" rows={3} {...bind('description')} />

@@ -16,6 +16,8 @@
     font-weight: 700;
 }
 
+.rate { margin-top: 0.5rem; }
+
 .details {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));

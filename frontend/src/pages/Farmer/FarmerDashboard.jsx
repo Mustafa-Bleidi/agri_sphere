@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
-import { Bell, ClipboardList, House, ShoppingCart, Stethoscope, User } from 'lucide-react';
+import { Bell, ClipboardList, House, MessageSquare, ShoppingCart, Stethoscope, User } from 'lucide-react';
 
 import { getCategories } from '../../api/catalog';
 import { getPurchasedProducts, getRentalProducts } from '../../api/marketplace';
 import { getOrders, savePurchasedOrder, saveRentalOrder } from '../../api/orders';
 import CartModal from '../../components/commerce/CartModal';
+import ConsultationsPage from '../../components/consultations/ConsultationsPage';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import { useAuth } from '../../context/AuthContext';
 import useCart from '../../hooks/useCart';
+import useConsultations from '../../hooks/useConsultations';
 import { getErrorMessage } from '../../utils/errors';
 import { buildPurchasePayload, buildRentalPayload } from '../../utils/orders';
 
@@ -20,10 +22,13 @@ import FarmerOrderDetail from './FarmerOrderDetail';
 import FarmerOrders from './FarmerOrders';
 import FarmerProfile from './FarmerProfile';
 
+const CONSULTATIONS_PATH = '/farmer/consultations';
+
 const NAV_LINKS = [
     { to: '/farmer/home', label: 'Home', icon: House },
     { to: '/farmer/marketplace', label: 'Marketplace', short: 'Market', icon: ShoppingCart },
     { to: '/farmer/diagnosis', label: 'Plant doctor', short: 'Doctor', icon: Stethoscope },
+    { to: CONSULTATIONS_PATH, label: 'Consultations', short: 'Experts', icon: MessageSquare },
     { to: '/farmer/alerts', label: 'Smart alerts', short: 'Alerts', icon: Bell },
     { to: '/farmer/orders', label: 'My orders', icon: ClipboardList },
     { to: '/farmer/profile', label: 'Profile', icon: User },
@@ -33,6 +38,8 @@ function FarmerDashboard() {
     const { user } = useAuth();
     const navigate = useNavigate();
     const cart = useCart();
+    const consultations = useConsultations();
+    const links = NAV_LINKS.map((link) => (link.to === CONSULTATIONS_PATH ? { ...link, count: consultations.unreadCount } : link));
 
     const [catalog, setCatalog] = useState({ purchased: [], rental: [], loading: true, error: '' });
     const [categories, setCategories] = useState([]);
@@ -91,7 +98,7 @@ function FarmerDashboard() {
     };
 
     return (
-        <DashboardLayout role="Farmer" links={NAV_LINKS} cartCount={cart.count} onCartClick={() => setCartOpen(true)}>
+        <DashboardLayout role="Farmer" links={links} cartCount={cart.count} onCartClick={() => setCartOpen(true)}>
             <Routes>
                 <Route path="home" element={<FarmerHome userName={user?.name} orders={orders} cartCount={cart.count} />} />
                 <Route
@@ -109,6 +116,7 @@ function FarmerDashboard() {
                 <Route path="orders" element={<FarmerOrders orders={orders} onRetry={loadOrders} />} />
                 <Route path="orders/:id" element={<FarmerOrderDetail />} />
                 <Route path="diagnosis" element={<FarmerDiagnosis />} />
+                <Route path="consultations" element={<ConsultationsPage asFarmer source={consultations} />} />
                 <Route path="alerts" element={<FarmerAlerts />} />
                 <Route path="profile" element={<FarmerProfile />} />
                 <Route path="*" element={<Navigate to="/farmer/home" replace />} />

@@ -26,7 +26,7 @@ const Stock = ({ product }) => {
  * A table on wide screens; each row becomes a labelled card on phones.
  */
 function ListingsManager({ title, description, listings, allowRental = false }) {
-    const { products, loading, error, categories, brands, reload, save, remove } = listings;
+    const { products, loading, error, photoError, categories, brands, reload, save, remove } = listings;
     // null: closed, {}: new product, { product }: editing
     const [editor, setEditor] = useState(null);
     const [deleting, setDeleting] = useState(null);
@@ -57,6 +57,8 @@ function ListingsManager({ title, description, listings, allowRental = false }) 
                 <Notice tone="danger" action={<Button variant="secondary" size="sm" onClick={reload}>Try again</Button>}>{error}</Notice>
             )}
 
+            {photoError && <Notice tone="warning">{photoError}</Notice>}
+
             {loading && <Skeleton count={5} label="Loading your products" />}
 
             {!loading && !error && products.length === 0 && (
@@ -84,8 +86,13 @@ function ListingsManager({ title, description, listings, allowRental = false }) 
                             {products.map((product) => (
                                 <tr key={product.product_id}>
                                     <th scope="row">
-                                        <span className={styles.name}>{product.name}</span>
-                                        <span className={styles.category}>{categoryNames[product.category_id] ?? 'Uncategorized'}</span>
+                                        <div className={styles.product}>
+                                            {product.image_url && <img src={product.image_url} alt="" loading="lazy" className={styles.photo} />}
+                                            <div>
+                                                <span className={styles.name}>{product.name}</span>
+                                                <span className={styles.category}>{categoryNames[product.category_id] ?? 'Uncategorized'}</span>
+                                            </div>
+                                        </div>
                                     </th>
                                     {allowRental && <td data-label="Type">{isRentalProduct(product) ? 'For rent' : 'For sale'}</td>}
                                     <td data-label="Price" className={styles.price}><Price product={product} /></td>
@@ -108,7 +115,7 @@ function ListingsManager({ title, description, listings, allowRental = false }) 
                     categories={categories}
                     brands={brands}
                     allowRental={allowRental}
-                    onSave={(payload) => save(editor.product?.product_id, payload)}
+                    onSave={(payload, photo) => save(editor.product, payload, photo)}
                     onClose={() => setEditor(null)}
                 />
             )}

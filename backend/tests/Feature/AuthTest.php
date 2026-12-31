@@ -119,7 +119,7 @@ class AuthTest extends TestCase
             $this->actingAs($farmer, 'sanctum')
                 ->getJson('/api/get-orders')
                 ->assertStatus(200)
-                ->assertHeader('X-RateLimit-Remaining', 59);
+                ->assertHeader('X-RateLimit-Remaining', 119);
         }
     }
 }

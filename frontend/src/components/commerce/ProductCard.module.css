@@ -70,3 +70,7 @@
     .image, .placeholder { height: 100%; aspect-ratio: auto; }
     .body { padding: 0.875rem; }
 }
+
+.rating { display: flex; align-items: center; gap: 0.25rem; font-size: var(--text-sm); font-weight: 600; }
+.rating svg { fill: var(--star); color: var(--star); }
+.rating span { color: var(--ink-muted); font-weight: 400; }

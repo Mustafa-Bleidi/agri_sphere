@@ -56,7 +56,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'asset_url' => env('ASSET_URL', '/'),
+    // Null builds image links from the address of the API itself. A relative link
+    // would point at the frontend, which runs on another domain.
+    'asset_url' => env('ASSET_URL'),
 
     /*
     |--------------------------------------------------------------------------

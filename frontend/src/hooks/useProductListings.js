@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getBrands, getCategories } from '../api/catalog';
+import { deleteProductPhoto, saveProductPhoto } from '../api/products';
 import { getErrorMessage } from '../utils/errors';
 
 /** Everything a seller dashboard needs: the listings, the catalog, and saving. */
@@ -7,6 +8,7 @@ export default function useProductListings(api) {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [photoError, setPhotoError] = useState('');
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
 
@@ -29,15 +31,32 @@ export default function useProductListings(api) {
         getBrands().then(setBrands).catch(() => setBrands([]));
     }, [reload]);
 
-    /** Resolves to an error message, or '' when saved. */
-    const save = async (id, payload) => {
+    /**
+     * Resolves to an error message, or '' when saved.
+     * photo: undefined keeps the current one, null removes it, a File replaces it.
+     */
+    const save = async (product, payload, photo) => {
+        setPhotoError('');
+        let id = product?.product_id;
+
         try {
-            await (id ? api.update(id, payload) : api.create(payload));
-            await reload();
-            return '';
+            if (id) await api.update(id, payload);
+            else id = (await api.create(payload)).product.product_id;
         } catch (err) {
             return getErrorMessage(err, 'Could not save this product. Check the fields and try again.');
         }
+
+        // The product is saved by now. Reporting a photo problem as a failed save
+        // would invite a second try, and that would create the product twice.
+        try {
+            if (photo) await saveProductPhoto(id, photo);
+            if (photo === null) await Promise.all(product.product_images.map((image) => deleteProductPhoto(image.product_image_id)));
+        } catch {
+            setPhotoError(`"${payload.name}" was saved, but its photo was not updated. Edit the product to try again.`);
+        }
+
+        await reload();
+        return '';
     };
 
     const remove = async (id) => {
@@ -50,5 +69,5 @@ export default function useProductListings(api) {
         }
     };
 
-    return { products, loading, error, categories, brands, reload, save, remove };
+    return { products, loading, error, photoError, categories, brands, reload, save, remove };
 }
