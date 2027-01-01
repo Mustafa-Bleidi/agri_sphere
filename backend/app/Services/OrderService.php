@@ -69,30 +69,21 @@ class OrderService
         'completed',
     ];
 
-    // This method will return all of the orders
+    // This method will return all of the orders, with the farmer who placed them
     public static function showAllOrders() {
-        $orders = DB::table('users as U')
-            ->join('addresses as A', 'U.user_id', '=', 'A.user_id')
-            ->join('orders as O', 'U.user_id', '=', 'O.user_id')
-            ->join('payments as P', 'O.order_id', '=', 'P.order_id')
-            ->select(
-                'U.username', 
-                'U.email', 
-                'U.first_name', 
-                'U.last_name', 
-                'U.phone_number', 
-                'A.*', 
-                'O.*', 
-                'P.*'
-            )
+        return OrderService::ordersQuery()
+            ->join('users as U', 'U.user_id', '=', 'O.user_id')
+            ->addSelect('U.username', 'U.first_name', 'U.last_name', 'U.email', 'U.phone_number')
             ->get();
-
-        return $orders;
     }
 
-    // This method will return all of the orders
+    // This method will return all of the orders of one user
     public static function showAllUserOrders(string $user_id) {
-        $orders = DB::table('orders as O')
+        return OrderService::ordersQuery()->where('O.user_id', $user_id)->get();
+    }
+
+    private static function ordersQuery() {
+        return DB::table('orders as O')
             ->join('payments as P', 'O.order_id', '=', 'P.order_id')
             ->leftJoin('purchased_orders as PO', 'O.order_id', '=', 'PO.purchased_order_id')
             ->leftJoin('rental_orders as RO', 'O.order_id', '=', 'RO.rental_order_id')
@@ -110,11 +101,7 @@ class OrderService
                 'RO.dropoff_status',
                 'RO.total_amount as rental_total_amount'
             )
-            ->where('O.user_id', $user_id)
-            ->orderBy('O.created_at', 'desc')
-            ->get();
-
-        return $orders;
+            ->orderBy('O.order_id', 'desc');
     }
 
     // This method will return a certain order from DB with specfic ID
@@ -218,7 +205,7 @@ class OrderService
     // at all. The amount is the product's own daily rate times the number of days.
     public static function storeRentalOrder(StoreRentalOrderRequest $request) {
         return DB::transaction(function () use ($request) {
-            $rentalProduct = RentalProduct::find($request->rental_product_id);
+            $rentalProduct = RentalProduct::whereHas('product', fn ($query) => $query->fromActiveSellers())->find($request->rental_product_id);
 
             if ( $rentalProduct == null || $rentalProduct->rent_product_status != 'available' ) {
                 throw ValidationException::withMessages([
@@ -431,7 +418,7 @@ class OrderService
     // Reserves the quantity of a product that is on sale. A null stock means that
     // the seller does not track it, so it has no limit.
     private static function takeFromStock($productId, int $quantity) {
-        $product = Product::with('purchasedProduct')->lockForUpdate()->find($productId);
+        $product = Product::fromActiveSellers()->with('purchasedProduct')->lockForUpdate()->find($productId);
 
         if ( $product == null || $product->purchasedProduct == null || !$product->purchasedProduct->is_active ) {
             throw ValidationException::withMessages([

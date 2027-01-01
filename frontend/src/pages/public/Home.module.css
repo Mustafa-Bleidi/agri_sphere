@@ -54,7 +54,6 @@
 
 .crop dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .crop dd { font-weight: 600; }
-.crop p { color: var(--ink-muted); font-size: 0.9375rem; }
 
 .textLink { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .allQuestions { margin-top: 1.5rem; }

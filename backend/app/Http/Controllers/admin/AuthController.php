@@ -23,6 +23,13 @@ class AuthController extends Controller
             
             $user = User::find(Auth::user()->user_id);
 
+            if ( $user->suspended_at ) {
+                return response()->json([
+                    'status' => 403,
+                    'message' => 'This account is suspended. Contact support for help.',
+                ], 403);
+            }
+
             if ( $user->hasRole('admin') || $user->hasRole('superadmin') ) {
                 
                 $token = $user->createToken('token')->plainTextToken;

@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Http\Requests\category\StoreCategoryRequest;
 use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Validation\ValidationException;
 
 class CategoryService
 {
@@ -49,6 +51,15 @@ class CategoryService
 
         if ( $category == null ) return null;
 
+        // Deleting it would also delete its products and their order lines
+        if ( Product::where('category_id', $id)->exists() ) {
+            throw ValidationException::withMessages([
+                'name' => 'This category has products, so it cannot be deleted.',
+            ]);
+        }
+
         $category->delete();
+
+        return $category;
     }
 }

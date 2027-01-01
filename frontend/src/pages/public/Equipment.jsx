@@ -17,7 +17,7 @@ function Equipment() {
             <SplitHero
                 role="dealer"
                 title="Empower your dealership"
-                description="Connect with farmers, increase equipment rentals, streamline maintenance and grow your business."
+                description="Connect with farmers, rent out your equipment, sell your products and grow your business."
                 media={<img src={TractorImage} alt="Green tractor in a harvested wheat field" />}
             />
 

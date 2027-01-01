@@ -19,6 +19,7 @@ use App\Http\Controllers\PlantDiagnosisController;
 use App\Http\Controllers\SellerOrderController;
 use App\Http\Controllers\SellerReviewController;
 use App\Http\Controllers\SmartAlertController;
+use App\Http\Controllers\VideoCallController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -68,20 +69,24 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::post('users', [UserController::class, 'store']);
         Route::put('users/{id}', [UserController::class, 'update']);
         Route::delete('users/{id}', [UserController::class, 'destroy']);
+        Route::post('users/{id}/suspend', [UserController::class, 'suspend']);
 
-        // Permission Routes (Permission APIs)
-        Route::get('permissions', [PermissionController::class, 'index']);
-        Route::get('permissions/{id}', [PermissionController::class, 'show']);
-        Route::post('permissions', [PermissionController::class, 'store']);
-        Route::put('permissions/{id}', [PermissionController::class, 'update']);
-        Route::delete('permissions/{id}', [PermissionController::class, 'destroy']);
+        // Roles and permissions decide who is an admin, so only a superadmin edits them
+        Route::group(['middleware' => 'check.any.role:superadmin'], function() {
+            // Permission Routes (Permission APIs)
+            Route::get('permissions', [PermissionController::class, 'index']);
+            Route::get('permissions/{id}', [PermissionController::class, 'show']);
+            Route::post('permissions', [PermissionController::class, 'store']);
+            Route::put('permissions/{id}', [PermissionController::class, 'update']);
+            Route::delete('permissions/{id}', [PermissionController::class, 'destroy']);
 
-        // Role Routes (Role APIs)
-        Route::get('roles', [RoleController::class, 'index']);
-        Route::get('roles/{id}', [RoleController::class, 'show']);
-        Route::post('roles', [RoleController::class, 'store']);
-        Route::put('roles/{id}', [RoleController::class, 'update']);
-        Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+            // Role Routes (Role APIs)
+            Route::get('roles', [RoleController::class, 'index']);
+            Route::get('roles/{id}', [RoleController::class, 'show']);
+            Route::post('roles', [RoleController::class, 'store']);
+            Route::put('roles/{id}', [RoleController::class, 'update']);
+            Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+        });
 
         // Category Routes (Category APIs)
         Route::get('categories', [CategoryController::class, 'index']);
@@ -133,11 +138,16 @@ Route::group(['middleware' => 'auth:sanctum'], function() {
         Route::post('consultations/{id}/close', [ConsultationController::class, 'close']);
         Route::get('consultations/{id}/messages', [ConsultationController::class, 'messages']);
         Route::post('consultations/{id}/messages', [ConsultationController::class, 'sendMessage']);
+        Route::get('calls', [VideoCallController::class, 'index']);
     });
 
     // ========== Engineer Routes (Engineer APIs) ==========
     Route::group(['middleware' => 'checkEngineerRole'], function() {
         Route::post('consultations/{id}/accept', [ConsultationController::class, 'accept']);
+        Route::post('consultations/{id}/calls', [VideoCallController::class, 'store']);
+        Route::post('calls/{id}/reschedule', [VideoCallController::class, 'reschedule']);
+        Route::post('calls/{id}/complete', [VideoCallController::class, 'complete']);
+        Route::post('calls/{id}/cancel', [VideoCallController::class, 'cancel']);
 
         // Engineer Product Routes (Engineer Product APIs)
         Route::get('get-engineer-products', [EngineerProductController::class, 'getEngineerProducts']);

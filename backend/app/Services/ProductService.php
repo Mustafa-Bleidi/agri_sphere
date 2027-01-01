@@ -19,7 +19,7 @@ class ProductService
 
     // This method will return all of the products
     public static function showAllProducts() {
-        $products = Product::with(['purchasedProduct', 'rentalProduct'])
+        $products = Product::with(['purchasedProduct', 'rentalProduct', 'relatedProducts.user:user_id,username'])
             // ->whereHas('purchasedProduct') // Optional: only products that have a purchased product
             // ->whereHas('rentalProduct')    // Optional: only products that have a rental product
             ->get();
@@ -48,6 +48,7 @@ class ProductService
             ->join(
                 'purchased_products as PP', 'products.product_id', '=', 'PP.purchased_product_id'
             )
+            ->fromActiveSellers()
             ->with('productImages')
             ->get();
         
@@ -60,6 +61,7 @@ class ProductService
             ->join(
                 'purchased_products as PP', 'products.product_id', '=', 'PP.purchased_product_id'
             )
+            ->fromActiveSellers()
             ->with('productImages')
             ->orderBy('products.created_at', 'DESC')
             ->get();
@@ -74,6 +76,7 @@ class ProductService
                 'purchased_products as PP', 'products.product_id', '=', 'PP.purchased_product_id'
             )
             ->where('products.category_id', $categoryId)
+            ->fromActiveSellers()
             ->with('productImages')
             ->orderBy('products.created_at', 'DESC')
             ->get();
@@ -87,6 +90,7 @@ class ProductService
             ->join(
                 'rental_products as RP', 'products.product_id', '=', 'RP.rental_product_id'
                 )
+            ->fromActiveSellers()
             ->with('productImages')
             ->get();
 
@@ -99,6 +103,7 @@ class ProductService
             ->join(
                 'rental_products as RP', 'products.product_id', '=', 'RP.rental_product_id'
                 )
+            ->fromActiveSellers()
             ->with('productImages')
             ->orderBy('products.created_at', 'DESC')
             ->get();

@@ -26,7 +26,7 @@ class ConsultationService
     public static function listFor(User $user)
     {
         return Consultation::query()
-            ->with(['farmer', 'engineer'])
+            ->with(['farmer', 'engineer', 'nextCall'])
             ->withCount(['messages as unread_count' => fn ($query) => $query
                 ->where('receiver_id', $user->user_id)
                 ->whereNull('read_at')])
@@ -91,7 +91,10 @@ class ConsultationService
 
         if ( $consultation == null ) return null;
 
-        $consultation->update(['status' => 'closed']);
+        DB::transaction(function () use ($consultation) {
+            $consultation->nextCall()->update(['status' => 'cancelled']);
+            $consultation->update(['status' => 'closed']);
+        });
 
         return self::present($consultation);
     }
@@ -189,6 +192,7 @@ class ConsultationService
             'status' => $consultation->status,
             'farmer' => self::nameOf($consultation->farmer),
             'engineer' => self::nameOf($consultation->engineer),
+            'call' => $consultation->nextCall ? ['scheduled_at' => $consultation->nextCall->scheduled_at, 'url' => $consultation->nextCall->url] : null,
             'unread_count' => (int) $consultation->unread_count,
             'rating' => $consultation->rating,
             'review_comment' => $consultation->review_comment,

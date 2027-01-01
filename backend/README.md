@@ -38,6 +38,7 @@ This folder contains the Laravel (PHP) API for Agri Sphere. It exposes endpoints
    | `LOG_CHANNEL` | `stderr` |
    | `CORS_ALLOWED_ORIGINS` | `https://mustafa-bleidi.github.io` |
    | `GEMINI_API_KEY` | Optional, for Plant Doctor |
+   | `JITSI_BASE_URL` | Optional, your own Jitsi Meet server for video calls. The default is `https://meet.jit.si`. |
 
 4. Add a **Volume** to the service, mounted at `/app/public/uploads`. Without it, product photos are deleted on every deploy.
 5. Under **Networking**, generate a public domain.
@@ -47,6 +48,12 @@ Create the key with `php artisan key:generate --show`, or without PHP:
 
 ```bash
 echo "base64:$(openssl rand -base64 32)"
+```
+
+To get the first administrator, open a shell in the running service and run the command below. It asks for the password. Then log in on the website as usual.
+
+```bash
+php artisan admin:create you@example.com
 ```
 
 Every start runs the migrations and adds the roles, and the categories if there are none. Do not run the full `php artisan db:seed` in production: it creates admin accounts with a publicly known password.

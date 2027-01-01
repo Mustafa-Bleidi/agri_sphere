@@ -8,6 +8,7 @@ use App\Http\Requests\user\UpdateUserRequest;
 use App\Models\User;
 use App\Services\ResponseService;
 use App\Services\UserService;
+use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
@@ -22,39 +23,11 @@ class UserController extends Controller
 
     // This method will store a single user in DB
     public function store(StoreUserRequest $request) {
+        if ( $denied = $this->denyRoles($request) ) return $denied;
+
         $user = UserService::storeUser($request);
 
         $user->syncRoles($request->roles ?? []);
-
-        // $validator = Validator::make($request->all(), [
-        //     'address_line1' => 'required|string',
-        //     'address_line2' => 'nullable|string',
-        //     'city' => 'required|string',
-        //     'state' => 'nullable|string',
-        //     'postal_code' => 'nullable|string',
-        //     'country' => 'required|string',
-        //     'address_type' => 'required|string',
-        // ]);
-
-        // if ( $validator->fails() ) {
-        //     return response()->json([
-        //         'status' => 400,
-        //         'errors' => $validator->errors(),
-        //     ], 400);
-        // }
-
-        // $address = new Address();
-
-        // $address->user_id = $user->id;
-        // $address->address_line1 = $request->address_line1;
-        // $address->address_line2 = $request->address_line2;
-        // $address->city = $request->city;
-        // $address->state = $request->state;
-        // $address->postal_code = $request->postal_code;
-        // $address->country = $request->country;
-        // $address->address_type = $request->address_type;
-
-        // $address->save();
 
         return ResponseService::successInsertItemResponse($this->itemName, $user);
     }
@@ -70,19 +43,61 @@ class UserController extends Controller
 
     // This method will update a single user with specific ID
     public function update(UpdateUserRequest $request, string $id) {
+        if ( $denied = $this->denyRoles($request) ?? $this->denyUser($request, $id) ) return $denied;
+
         $user = UserService::updateUserById($request, $id);
 
         if ( $user == null ) return ResponseService::itemNotFoundResponse($this->itemName, $id);
 
-        return ResponseService::successUpdateItemResponse($this->itemName, $id, $$user);
+        return ResponseService::successUpdateItemResponse($this->itemName, $id, $user->load('roles'));
     }
 
     // This method will delete a single user with specific ID
-    public function destroy(string $id) {
+    public function destroy(Request $request, string $id) {
+        if ( $denied = $this->denyUser($request, $id) ) return $denied;
+
         $user = UserService::deleteUserById($id);
 
         if ( $user == null ) return ResponseService::itemNotFoundResponse($this->itemName, $id);
 
         return ResponseService::successDeleteItemResponse($this->itemName, $id);
+    }
+
+    // This method will block a user from logging in, or let them in again
+    public function suspend(Request $request, string $id) {
+        $data = $request->validate(['suspended' => 'required|boolean']);
+
+        if ( $denied = $this->denyUser($request, $id) ) return $denied;
+
+        $user = UserService::setSuspended($id, $data['suspended']);
+
+        if ( $user == null ) return ResponseService::itemNotFoundResponse($this->itemName, $id);
+
+        return ResponseService::successUpdateItemResponse($this->itemName, $id, $user->load('roles'));
+    }
+
+    // Admins cannot lock themselves out, and only a superadmin manages other admins
+    private function denyUser(Request $request, string $id) {
+        if ( (string) $request->user()->user_id === $id ) return $this->deny('You cannot change your own account here.');
+
+        $isAdmin = User::find($id)?->hasRole(['admin', 'superadmin']);
+
+        if ( $isAdmin && !$request->user()->hasRole('superadmin') ) return $this->deny('Only a superadmin can manage administrators.');
+
+        return null;
+    }
+
+    private function denyRoles(Request $request) {
+        $request->validate(['roles' => 'nullable|array', 'roles.*' => 'string|exists:roles,name']);
+
+        $grantsAdmin = array_intersect($request->roles ?? [], ['admin', 'superadmin']);
+
+        if ( $grantsAdmin && !$request->user()->hasRole('superadmin') ) return $this->deny('Only a superadmin can appoint administrators.');
+
+        return null;
+    }
+
+    private function deny(string $message) {
+        return response()->json(['status' => 403, 'message' => $message], 403);
     }
 }

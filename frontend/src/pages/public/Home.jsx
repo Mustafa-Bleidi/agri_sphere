@@ -24,7 +24,7 @@ const SERVICES = [
         alt: 'Farmer checking plants in a greenhouse with a phone',
         title: 'Smart alerts and plant health checks',
         figure: '10,000+ farmers',
-        text: 'Whether you are in the greenhouse or the field, we send precise alerts such as "The best time to irrigate wheat is tomorrow at 9 AM" or "Heavy rain expected within 48 hours, postpone planting."',
+        text: 'Check the forecast for your city to see the best time to irrigate, or a warning when heavy rain is expected within 48 hours. Photograph a sick plant and the plant doctor suggests what to do.',
         to: '/farmer',
         action: 'See tools for farmers',
     },
@@ -33,7 +33,7 @@ const SERVICES = [
         alt: 'Agricultural engineer on a video call at a desk',
         title: 'One dashboard for consultations and inventory',
         figure: '500+ agricultural engineers',
-        text: 'Receive farmer requests and prioritize them, with pest emergencies ahead of regular inquiries. Monitor seed and fertilizer stock and get alerts when it runs low.',
+        text: 'Receive farmer requests and prioritize them, with pest emergencies ahead of regular inquiries. Sell your supplies and see which products run low.',
         to: '/engineer',
         action: 'See tools for engineers',
     },
@@ -42,7 +42,7 @@ const SERVICES = [
         alt: 'Tractors and harvesters lined up at an equipment yard',
         title: 'Rent out your equipment',
         figure: '3,000+ equipment requests daily',
-        text: 'View tractor and equipment requests near you and choose the best time to work based on weather and soil. Receive maintenance alerts and see your ratings from farmers.',
+        text: 'Receive rental requests from farmers, confirm the ones that suit you and follow each machine until it is returned. See your ratings from farmers.',
         to: '/equipment',
         action: 'See tools for dealers',
     },
@@ -101,18 +101,17 @@ function Home() {
 
             <Section
                 tone="raised"
-                title="Smart farming for every crop"
-                description="Monitoring and advice tailored to what you grow. We support more than 50 crop varieties, including these."
+                title="Know your crops"
+                description="Growth time and water needs of common crops. Ask an engineer about anything else you grow."
             >
                 <ul className={styles.crops}>
-                    {crops.map(({ name, type, growth, water, features }) => (
+                    {crops.map(({ name, type, growth, water }) => (
                         <li key={name} className={styles.crop}>
                             <h3>{name} <span>{type}</span></h3>
                             <dl>
                                 <div><dt>Growth time</dt><dd>{growth}</dd></div>
                                 <div><dt>Water need</dt><dd>{water}</dd></div>
                             </dl>
-                            <p>{features}</p>
                         </li>
                     ))}
                 </ul>

@@ -5,16 +5,18 @@ namespace App\Services;
 use App\Http\Requests\user\StoreUserRequest;
 use App\Http\Requests\user\UpdateUserRequest;
 use App\Models\Address;
+use App\Models\Consultation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class UserService
 {
     // This method will show all users
     public static function showAllUsers() {
-        $users = User::orderBy('created_at')->get();
+        $users = User::with('roles:id,name')->orderByDesc('user_id')->get();
 
         return $users;
     }
@@ -92,7 +94,7 @@ class UserService
 
     // This method will update a single user with specific ID
     public static function updateUserById(UpdateUserRequest $request, string $id) {
-        $user = user::find($id);
+        $user = User::find($id);
 
         if ( $user == null ) return null;
 
@@ -105,11 +107,37 @@ class UserService
     
     // This method will delete a single user with specific ID
     public static function deleteUserById(string $id) {
-        $user = user::find($id);
+        $user = User::find($id);
 
         if ( $user == null ) return null;
 
+        // Deleting the user would also delete other people's orders and chats
+        $hasHistory = $user->orders()->exists()
+            || $user->relatedUserProducts()->exists()
+            || Consultation::where('farmer_id', $id)->orWhere('engineer_id', $id)->exists();
+
+        if ( $hasHistory ) {
+            throw ValidationException::withMessages([
+                'user' => 'This user has orders, products or consultations, so the account cannot be deleted. Suspend it instead.',
+            ]);
+        }
+
+        $user->tokens()->delete();
         $user->delete();
+
+        return $user;
+    }
+
+    // This method will suspend a user, which also signs them out everywhere
+    public static function setSuspended(string $id, bool $suspended) {
+        $user = User::find($id);
+
+        if ( $user == null ) return null;
+
+        $user->suspended_at = $suspended ? now() : null;
+        $user->save();
+
+        if ( $suspended ) $user->tokens()->delete();
 
         return $user;
     }
